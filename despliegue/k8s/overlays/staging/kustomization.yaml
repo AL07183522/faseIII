@@ -15,6 +15,6 @@ patches:
         value: 1
 images:
   - name: ghcr.io/al07183522/faseiii-backend
-    newTag: pendiente
+    newTag: 2.0.0-c5364b5
   - name: ghcr.io/al07183522/faseiii-frontend
-    newTag: pendiente
+    newTag: 2.0.0-c5364b5
