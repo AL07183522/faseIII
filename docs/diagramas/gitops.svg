@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <style>
+      .caja{fill:#fff;stroke:#1e3a8a;stroke-width:2}
+      .tit{font-size:15px;font-weight:700;fill:#1e3a8a}
+      .txt{font-size:12.5px;fill:#1f2937}
+      .eti{font-size:12px;fill:#475569}
+      .lin{stroke:#475569;stroke-width:2;fill:none;marker-end:url(#f)}
+    </style>
+  </defs>
+  <rect width="1200" height="380" fill="#fff"/>
+  <text x="20" y="32" font-size="20" font-weight="700" fill="#0f172a">GitOps: Git es la única fuente de verdad del despliegue</text>
+  <rect x="20" y="70" width="230" height="130" rx="10" class="caja" style="stroke:#64748b"/>
+  <text x="35" y="96" class="tit" style="fill:#334155">CI (main)</text>
+  <text x="35" y="120" class="txt">imagen 2.0.0-&lt;sha&gt; en GHCR</text>
+  <text x="35" y="142" class="txt">actualizar_imagen.py staging</text>
+  <text x="35" y="164" class="txt">commit «gitops(staging)»</text>
+  <text x="35" y="186" class="eti">automático tras aprobar el gate</text>
+  <rect x="20" y="225" width="230" height="130" rx="10" class="caja" style="stroke:#b45309"/>
+  <text x="35" y="251" class="tit" style="fill:#b45309">Promover a producción</text>
+  <text x="35" y="275" class="txt">aprobación manual</text>
+  <text x="35" y="297" class="txt">copia la etiqueta de staging</text>
+  <text x="35" y="319" class="txt">commit «gitops(produccion)»</text>
+  <text x="35" y="341" class="eti">+ registro de modelos + Release</text>
+  <rect x="320" y="110" width="300" height="200" rx="10" class="caja"/>
+  <text x="335" y="136" class="tit">Repositorio GitHub (main)</text>
+  <text x="335" y="162" class="txt">despliegue/k8s/base</text>
+  <text x="350" y="184" class="eti">Deployments, Services, probes, límites</text>
+  <text x="335" y="210" class="txt">overlays/staging → 1 réplica</text>
+  <text x="335" y="234" class="txt">overlays/produccion → 2–6 réplicas</text>
+  <text x="350" y="256" class="eti">HPA + PodDisruptionBudget</text>
+  <text x="335" y="284" class="txt">newTag: 2.0.0-&lt;sha&gt;</text>
+  <rect x="690" y="135" width="200" height="150" rx="10" class="caja" style="stroke:#ea580c"/>
+  <text x="705" y="161" class="tit" style="fill:#ea580c">Argo CD</text>
+  <text x="705" y="185" class="txt">observa la rama main</text>
+  <text x="705" y="207" class="txt">sync automático</text>
+  <text x="705" y="229" class="txt">prune: borra lo que sale</text>
+  <text x="705" y="251" class="txt">selfHeal: revierte</text>
+  <text x="705" y="271" class="txt">cambios manuales</text>
+  <rect x="960" y="70" width="220" height="120" rx="10" class="caja" style="stroke:#047857"/>
+  <text x="975" y="96" class="tit" style="fill:#047857">ns fraude-staging</text>
+  <text x="975" y="120" class="txt">backend ×1 · frontend ×1</text>
+  <text x="975" y="142" class="txt">pruebas de humo en cada</text>
+  <text x="975" y="164" class="txt">despliegue (CI con kind)</text>
+  <rect x="960" y="225" width="220" height="120" rx="10" class="caja" style="stroke:#047857"/>
+  <text x="975" y="251" class="tit" style="fill:#047857">ns fraude-produccion</text>
+  <text x="975" y="275" class="txt">backend ×2–6 (HPA)</text>
+  <text x="975" y="297" class="txt">RollingUpdate sin pérdida</text>
+  <text x="975" y="319" class="txt">de capacidad (maxUnavail. 0)</text>
+  <path d="M250,135 L315,175" class="lin"/>
+  <path d="M250,290 L315,250" class="lin"/>
+  <path d="M685,210 L625,210" class="lin"/>
+  <text x="628" y="200" class="eti">pull</text>
+  <path d="M890,190 L955,135" class="lin"/>
+  <path d="M890,230 L955,280" class="lin"/>
+  <text x="335" y="345" class="eti">Rollback = git revert del commit GitOps; Argo CD vuelve a la etiqueta anterior.</text>
+</svg>

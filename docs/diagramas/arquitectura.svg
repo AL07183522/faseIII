@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <style>
+      .caja{fill:#fff;stroke:#1e3a8a;stroke-width:2}
+      .zona{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.5;stroke-dasharray:6 4}
+      .tit{font-size:15px;font-weight:700;fill:#1e3a8a}
+      .txt{font-size:12.5px;fill:#1f2937}
+      .eti{font-size:12px;fill:#475569}
+      .lin{stroke:#475569;stroke-width:2;fill:none;marker-end:url(#f)}
+      .pun{stroke:#7c3aed;stroke-width:1.8;fill:none;stroke-dasharray:6 4;marker-end:url(#f)}
+    </style>
+  </defs>
+  <rect width="1200" height="600" fill="#fff"/>
+  <text x="20" y="32" font-size="20" font-weight="700" fill="#0f172a">Arquitectura en operación: servicio, monitoreo y auditoría</text>
+  <rect x="200" y="55" width="620" height="290" rx="14" class="zona"/>
+  <text x="215" y="78" class="eti">Kubernetes (staging / producción, Argo CD) · Docker Compose en local y en CI</text>
+  <!-- cliente -->
+  <rect x="20" y="150" width="150" height="80" rx="10" class="caja" style="stroke:#64748b"/>
+  <text x="95" y="180" text-anchor="middle" class="tit" style="fill:#334155">Canal digital</text>
+  <text x="95" y="202" text-anchor="middle" class="txt">navegador / motor</text>
+  <text x="95" y="220" text-anchor="middle" class="txt">de autorización</text>
+  <!-- frontend -->
+  <rect x="225" y="140" width="170" height="100" rx="10" class="caja"/>
+  <text x="240" y="166" class="tit">frontend</text>
+  <text x="240" y="190" class="txt">nginx 1.27</text>
+  <text x="240" y="210" class="txt">proxy /api → backend</text>
+  <text x="240" y="230" class="txt">bloquea /metrics</text>
+  <!-- backend -->
+  <rect x="450" y="95" width="350" height="230" rx="10" class="caja"/>
+  <text x="465" y="121" class="tit">backend — FastAPI + modelo v2.0.0</text>
+  <text x="465" y="147" class="txt">POST /api/predecir → probabilidad, nivel, acción, id</text>
+  <text x="465" y="169" class="txt">GET /api/modelo → versión, linaje (hashes), métricas</text>
+  <text x="465" y="191" class="txt">GET /api/monitoreo → PSI en ventana de 500</text>
+  <text x="465" y="213" class="txt">GET /metrics → Prometheus</text>
+  <rect x="465" y="228" width="155" height="80" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="475" y="250" class="txt" font-weight="700">Monitor de deriva</text>
+  <text x="475" y="270" class="eti">PSI por variable y</text>
+  <text x="475" y="288" class="eti">de la probabilidad</text>
+  <rect x="632" y="228" width="155" height="80" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="642" y="250" class="txt" font-weight="700">Bitácora auditada</text>
+  <text x="642" y="270" class="eti">JSONL append-only</text>
+  <text x="642" y="288" class="eti">encadenada SHA-256</text>
+  <path d="M170,190 L220,190" class="lin"/>
+  <path d="M395,190 L445,190" class="lin"/>
+  <!-- prometheus / grafana -->
+  <rect x="880" y="95" width="300" height="100" rx="10" class="caja" style="stroke:#c2410c"/>
+  <text x="895" y="121" class="tit" style="fill:#c2410c">Prometheus</text>
+  <text x="895" y="145" class="txt">scrape cada 5 s · 8 reglas de alerta</text>
+  <text x="895" y="167" class="txt">disponibilidad · latencia · errores ·</text>
+  <text x="895" y="187" class="txt">deriva de datos y de predicción</text>
+  <rect x="880" y="225" width="300" height="100" rx="10" class="caja" style="stroke:#c2410c"/>
+  <text x="895" y="251" class="tit" style="fill:#c2410c">Grafana</text>
+  <text x="895" y="275" class="txt">dashboard provisionado (13 paneles):</text>
+  <text x="895" y="297" class="txt">tráfico, p50/p95/p99, decisiones, PSI</text>
+  <path d="M800,150 L875,150" class="lin"/>
+  <path d="M1030,195 L1030,220" class="lin"/>
+  <!-- procesos batch -->
+  <rect x="200" y="400" width="300" height="120" rx="10" class="caja" style="stroke:#7c3aed"/>
+  <text x="215" y="426" class="tit" style="fill:#7c3aed">Reporte de deriva por lotes</text>
+  <text x="215" y="450" class="txt">PSI de todo el periodo vs. referencia</text>
+  <text x="215" y="472" class="txt">recomendación: mantener / vigilar /</text>
+  <text x="215" y="494" class="txt">reentrenar · abre incidencia en GitHub</text>
+  <rect x="540" y="400" width="300" height="120" rx="10" class="caja" style="stroke:#b45309"/>
+  <text x="555" y="426" class="tit" style="fill:#b45309">Verificación de auditoría</text>
+  <text x="555" y="450" class="txt">recorre la cadena de hashes, detecta</text>
+  <text x="555" y="472" class="txt">registros alterados o borrados, traza</text>
+  <text x="555" y="494" class="txt">una decisión por id y versión de modelo</text>
+  <rect x="880" y="400" width="300" height="120" rx="10" class="caja" style="stroke:#047857"/>
+  <text x="895" y="426" class="tit" style="fill:#047857">Mejora continua</text>
+  <text x="895" y="450" class="txt">incidencia → experimento (MLflow) →</text>
+  <text x="895" y="472" class="txt">PR con params.yaml → CI + gate →</text>
+  <text x="895" y="494" class="txt">staging → promoción a producción</text>
+  <path d="M700,308 L700,395" class="lin"/>
+  <path d="M660,308 L420,395" class="lin"/>
+  <path d="M500,560 L1030,560 L1030,525" class="pun"/>
+  <path d="M350,520 L350,560 L505,560" style="stroke:#7c3aed;stroke-width:1.8;fill:none;stroke-dasharray:6 4"/>
+  <text x="600" y="585" class="eti" fill="#7c3aed">la alerta de deriva se convierte en trabajo trazable</text>
+</svg>

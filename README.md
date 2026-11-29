@@ -33,10 +33,17 @@ Prometheus/Grafana y detección de deriva, y **auditoría** de cada decisión co
 | Pipeline automatizado (repositorio) | este repositorio · [workflows](.github/workflows) |
 | Documento explicativo del pipeline (PDF) | [docs/entregables/1_Pipeline_MLOps_GitOps.pdf](docs/entregables/1_Pipeline_MLOps_GitOps.pdf) |
 | Documento técnico de operación (PDF) | [docs/entregables/2_Documento_Tecnico_Operacion.pdf](docs/entregables/2_Documento_Tecnico_Operacion.pdf) |
-| Portfolio técnico-estratégico (PPTX + PDF) | [docs/entregables/3_Portfolio_Tecnico_Estrategico.pptx](docs/entregables/3_Portfolio_Tecnico_Estrategico.pptx) |
-| Guion de la simulación de entrevista | [docs/entregables/4_Guion_Entrevista.pdf](docs/entregables/4_Guion_Entrevista.pdf) |
+| Portfolio técnico-estratégico (PowerPoint) | [docs/entregables/3_Portfolio_Tecnico_Estrategico.pptx](docs/entregables/3_Portfolio_Tecnico_Estrategico.pptx) |
+| Guion de la simulación de entrevista (base del video MP4) | [docs/entregables/4_Guion_Entrevista.pdf](docs/entregables/4_Guion_Entrevista.pdf) |
 | Bitácora de trabajo y evidencias | [docs/bitacora.md](docs/bitacora.md) · [docs/evidencias](docs/evidencias) |
 | Registro de cambios | [CHANGELOG.md](CHANGELOG.md) |
+
+## Estado actual
+
+- **Staging:** desplegado por GitOps con la imagen `2.0.0-c5364b5` (commit `gitops(staging)` generado por la CI y
+  verificado con Argo CD en la ejecución [CI/CD #3](https://github.com/AL07183522/faseIII/actions/runs/46318706691)).
+- **Producción:** pendiente de ejecutar el workflow manual *Promover a producción*, que requiere la aprobación
+  del responsable. Hasta entonces el registro de modelos marca a v2.0.0 como «aprobado» y a v1.0.0 como campeón.
 
 ## Arquitectura
 

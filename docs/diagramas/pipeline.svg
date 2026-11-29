@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <style>
+      .caja{fill:#fff;stroke:#1e3a8a;stroke-width:2;rx:10}
+      .tit{font-size:15px;font-weight:700;fill:#1e3a8a}
+      .txt{font-size:12.5px;fill:#1f2937}
+      .eti{font-size:12px;fill:#475569}
+      .art{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1.5;rx:8}
+      .lin{stroke:#475569;stroke-width:2;fill:none;marker-end:url(#f)}
+      .pun{stroke:#475569;stroke-width:1.5;fill:none;stroke-dasharray:5 4;marker-end:url(#f)}
+    </style>
+  </defs>
+  <rect width="1200" height="560" fill="#ffffff"/>
+  <text x="20" y="32" font-size="20" font-weight="700" fill="#0f172a">Pipeline de CI/CD — GitHub Actions (.github/workflows/ci-cd.yml)</text>
+  <!-- disparador -->
+  <rect x="20" y="70" width="120" height="150" class="caja" style="stroke:#64748b"/>
+  <text x="80" y="100" text-anchor="middle" class="tit" style="fill:#334155">Disparador</text>
+  <text x="80" y="128" text-anchor="middle" class="txt">Pull request</text>
+  <text x="80" y="148" text-anchor="middle" class="txt">push a main</text>
+  <text x="80" y="168" text-anchor="middle" class="txt">manual</text>
+  <text x="80" y="198" text-anchor="middle" class="eti">params.yaml</text>
+  <!-- etapas -->
+  <g>
+    <rect x="165" y="60" width="190" height="170" class="caja"/>
+    <text x="180" y="86" class="tit">1 · Calidad</text>
+    <text x="180" y="112" class="txt">• ruff (lint + formato)</text>
+    <text x="180" y="134" class="txt">• Contrato de datos</text>
+    <text x="180" y="156" class="txt">   (30 comprobaciones)</text>
+    <text x="180" y="178" class="txt">• Pruebas de datos y</text>
+    <text x="180" y="200" class="txt">   del pipeline (pytest)</text>
+  </g>
+  <g>
+    <rect x="380" y="60" width="200" height="170" class="caja"/>
+    <text x="395" y="86" class="tit">2 · Entrenamiento</text>
+    <text x="395" y="112" class="txt">• Entrenar (CV 5 pliegues)</text>
+    <text x="395" y="134" class="txt">• Quality gate: campeón</text>
+    <text x="395" y="156" class="txt">   vs. retador + reproduc.</text>
+    <text x="395" y="178" class="txt">• Pruebas de modelo y API</text>
+    <text x="395" y="200" class="txt">• Ficha del modelo</text>
+  </g>
+  <g>
+    <rect x="605" y="60" width="200" height="170" class="caja"/>
+    <text x="620" y="86" class="tit">3 · Contenedores</text>
+    <text x="620" y="112" class="txt">• Build (pytest en build)</text>
+    <text x="620" y="134" class="txt">• Compose: app+Prom+Graf.</text>
+    <text x="620" y="156" class="txt">• Integración (15 checks)</text>
+    <text x="620" y="178" class="txt">• Smoke de monitoreo,</text>
+    <text x="620" y="200" class="txt">   deriva y auditoría</text>
+  </g>
+  <g>
+    <rect x="830" y="60" width="160" height="170" class="caja"/>
+    <text x="845" y="86" class="tit">4 · Publicar</text>
+    <text x="845" y="112" class="txt">• Push a GHCR</text>
+    <text x="845" y="134" class="txt">   &lt;versión&gt;-&lt;sha&gt;</text>
+    <text x="845" y="156" class="txt">• Commit GitOps al</text>
+    <text x="845" y="178" class="txt">   overlay staging</text>
+    <text x="845" y="200" class="eti">(solo main)</text>
+  </g>
+  <g>
+    <rect x="1015" y="60" width="165" height="170" class="caja" style="stroke:#047857"/>
+    <text x="1030" y="86" class="tit" style="fill:#047857">5 · Desplegar</text>
+    <text x="1030" y="112" class="txt">• kind + Argo CD</text>
+    <text x="1030" y="134" class="txt">• Sync desde Git</text>
+    <text x="1030" y="156" class="txt">• Synced + Healthy</text>
+    <text x="1030" y="178" class="txt">• Pruebas de humo</text>
+    <text x="1030" y="200" class="txt">• Self-heal</text>
+  </g>
+  <path d="M140,145 L160,145" class="lin"/>
+  <path d="M355,145 L375,145" class="lin"/>
+  <path d="M580,145 L600,145" class="lin"/>
+  <path d="M805,145 L825,145" class="lin"/>
+  <path d="M990,145 L1010,145" class="lin"/>
+  <!-- fallos -->
+  <text x="165" y="258" class="eti">Cualquier fallo detiene el pipeline: un modelo que no supera el gate nunca llega a una imagen ni a un clúster.</text>
+  <!-- artefactos -->
+  <text x="20" y="302" font-size="15" font-weight="700" fill="#0f172a">Artefactos versionados</text>
+  <rect x="20" y="315" width="215" height="70" class="art"/>
+  <text x="32" y="340" class="txt" font-weight="700">Código + params.yaml</text>
+  <text x="32" y="362" class="eti">Git (commit = versión)</text>
+  <rect x="250" y="315" width="215" height="70" class="art"/>
+  <text x="262" y="340" class="txt" font-weight="700">Registro de modelos</text>
+  <text x="262" y="362" class="eti">modelos/registro_modelos.json</text>
+  <rect x="480" y="315" width="215" height="70" class="art"/>
+  <text x="492" y="340" class="txt" font-weight="700">Artefacto .joblib</text>
+  <text x="492" y="362" class="eti">CI (90 días) · Release · imagen</text>
+  <rect x="710" y="315" width="215" height="70" class="art"/>
+  <text x="722" y="340" class="txt" font-weight="700">Imágenes Docker</text>
+  <text x="722" y="362" class="eti">GHCR, etiqueta inmutable</text>
+  <rect x="940" y="315" width="240" height="70" class="art"/>
+  <text x="952" y="340" class="txt" font-weight="700">Estado deseado por entorno</text>
+  <text x="952" y="362" class="eti">despliegue/k8s/overlays/*</text>
+  <!-- otros workflows -->
+  <text x="20" y="430" font-size="15" font-weight="700" fill="#0f172a">Workflows complementarios</text>
+  <rect x="20" y="445" width="560" height="95" class="caja" style="stroke:#b45309"/>
+  <text x="35" y="471" class="tit" style="fill:#b45309">Promover a producción (manual, environment «produccion»)</text>
+  <text x="35" y="495" class="txt">Copia la etiqueta validada en staging → overlay producción · marca el campeón</text>
+  <text x="35" y="517" class="txt">en el registro · Release con el artefacto extraído de la imagen · Argo CD verifica</text>
+  <rect x="600" y="445" width="580" height="95" class="caja" style="stroke:#7c3aed"/>
+  <text x="615" y="471" class="tit" style="fill:#7c3aed">Monitoreo de deriva (programado, lunes 07:00)</text>
+  <text x="615" y="495" class="txt">Levanta la versión de staging · tráfico simulado · reporte de PSI por lotes ·</text>
+  <text x="615" y="517" class="txt">si hay alerta abre una incidencia de reentrenamiento → nuevo PR → este pipeline</text>
+</svg>
