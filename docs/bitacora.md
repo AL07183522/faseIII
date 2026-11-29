@@ -24,11 +24,15 @@ de 2026 (UTC−6), aproximadas a partir de los commits y de las ejecuciones de l
 | 16:37 | Latencia en servicio (p95 100–225 ms) vs. inferencia (9 ms) | Curva de capacidad: saturación ≈ 60 req/s. **Hipótesis async descartada** (p95 134 vs 92 ms). Decisión: escalar con réplicas/HPA | `capacidad_sync.jsonl` |
 | 16:42 | **CI/CD #3 completo en verde** | 5/5 etapas; Argo CD sincroniza `0c2cf6c` (Synced/Healthy), 15 pruebas de humo en el clúster y self-heal | run 46318706691 |
 | 16:42 | Reproducibilidad entre plataformas | Linux: PR-AUC 0.8081 / $12,475 vs. macOS 0.8075 / $12,500; Δ 0.0006 ≤ 0.01 → aceptado por el gate | log del job 2 |
-| 16:45 | Evidencias, documentos PDF, portfolio y guion de entrevista | Entregables en `docs/entregables` | `docs/` |
+| 16:45–17:04 | Evidencias, documentos PDF, portfolio y guion de entrevista | Entregables en `docs/entregables` | `docs/` |
+| 17:31 | Workflow **Promover a producción** | Commit `gitops(produccion)`, v2.0.0 campeón y v1.0.0 retirado en el registro, Release `modelo-v2.0.0` | run 46323685116 |
+| 17:38 | Verificación de producción falla | 1.ª: el repo-server de Argo CD agotó el tiempo al generar manifiestos; se agrega espera de todos los componentes y *hard refresh*. 2.ª: *Degraded* porque el HPA no tenía métricas (kind sin metrics-server) | runs 46323685116, 46324446803 |
+| 17:51 | Se instala metrics-server en el clúster de verificación | Producción **Synced + Healthy** con 2 réplicas, 15 pruebas de humo y self-heal | run 46325343313 |
 
 ## Lecciones
 
 1. **Un gate mal calibrado es peor que no tener gate**: hay que validarlo contra el espacio de modelos.
 2. **Medir antes de optimizar**: la optimización `async` parecía obvia y empeoró la latencia.
 3. **La CI encontró un defecto real** (dependencia oculta) antes de publicar ninguna imagen.
-4. **No reescribir la historia**: el modelo heredado se documentó con una excepción en lugar de cambiar las reglas.
+4. **El entorno de verificación debe parecerse a producción**: sin metrics-server, el HPA se veía «roto» aunque los manifiestos eran correctos.
+5. **No reescribir la historia**: el modelo heredado se documentó con una excepción en lugar de cambiar las reglas.

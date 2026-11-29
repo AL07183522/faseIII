@@ -239,7 +239,18 @@ cumple la brecha de sobreajuste del nuevo gate; se registró como línea base en
 
 <figure><img src="../evidencias/actions_argocd.png"><figcaption>Figura 5. Log del job de despliegue: Argo CD sincroniza el commit GitOps <code>0c2cf6c</code> (Synced/Healthy) con la imagen <code>2.0.0-c5364b5</code>, 15 pruebas de humo contra el clúster y self-heal (réplicas 0 → 1 en 4 s).</figcaption></figure>
 
-### 8.2 Historial de versiones (Git)
+### 8.2 Promoción a producción
+
+<figure><img src="../evidencias/actions_produccion.png"><figcaption>Figura 6. Workflow «Promover a producción»: commit GitOps al overlay de producción, registro de v2.0.0 como campeón y Release con el artefacto extraído de la imagen; Argo CD sincroniza producción (2 réplicas), pruebas de humo y self-heal.</figcaption></figure>
+
+La primera verificación de producción **falló**, y fue útil: Argo CD reportaba la aplicación como
+*Degraded* porque el HPA no podía leer métricas de CPU (el clúster kind no trae *metrics-server*, que sí
+existe en un clúster gestionado). Se corrigió el entorno de verificación instalando metrics-server, de modo
+que ahora también se prueba que el autoescalado funciona; en la nueva ejecución el estado pasó a
+*Healthy* a los ≈ 50 s, cuando el HPA recibió las primeras métricas. La promoción en sí (commit GitOps,
+registro y Release `modelo-v2.0.0`) no requirió repetirse.
+
+### 8.3 Historial de versiones (Git)
 
 ```
 {{GIT_LOG}}
@@ -251,11 +262,11 @@ auditoría dependía de `prometheus_client`; el error se corrigió separando `ap
 «Auditoría sin dependencias externas»). Este ciclo —fallo detectado por la CI antes de publicar nada,
 corrección y nueva ejecución en verde— es justamente el comportamiento esperado del pipeline.
 
-### 8.3 Optimización registrada en MLflow
+### 8.4 Optimización registrada en MLflow
 
-<figure><img src="../evidencias/mlflow_experimentos.png"><figcaption>Figura 6. 43 ejecuciones registradas en MLflow (experimento <code>deteccion-fraude-optimizacion</code>).</figcaption></figure>
+<figure><img src="../evidencias/mlflow_experimentos.png"><figcaption>Figura 7. 43 ejecuciones registradas en MLflow (experimento <code>deteccion-fraude-optimizacion</code>).</figcaption></figure>
 
-<figure><img src="../../imagenes/experimentos_costo_vs_sobreajuste.png" style="max-width:80%"><figcaption>Figura 7. Costo fuera de pliegue vs. brecha de sobreajuste de las 43 configuraciones.</figcaption></figure>
+<figure><img src="../../imagenes/experimentos_costo_vs_sobreajuste.png" style="max-width:80%"><figcaption>Figura 8. Costo fuera de pliegue vs. brecha de sobreajuste de las 43 configuraciones.</figcaption></figure>
 
 # 9. Cómo reproducirlo
 

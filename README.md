@@ -40,10 +40,12 @@ Prometheus/Grafana y detección de deriva, y **auditoría** de cada decisión co
 
 ## Estado actual
 
-- **Staging:** desplegado por GitOps con la imagen `2.0.0-c5364b5` (commit `gitops(staging)` generado por la CI y
-  verificado con Argo CD en la ejecución [CI/CD #3](https://github.com/AL07183522/faseIII/actions/runs/46318706691)).
-- **Producción:** pendiente de ejecutar el workflow manual *Promover a producción*, que requiere la aprobación
-  del responsable. Hasta entonces el registro de modelos marca a v2.0.0 como «aprobado» y a v1.0.0 como campeón.
+- **Producción:** modelo **v2.0.0** (imagen `2.0.0-5fcdadb`) promovido con el workflow
+  [Promover a producción](https://github.com/AL07183522/faseIII/actions/runs/46323685116) y verificado con Argo CD
+  ([Synced + Healthy, 2 réplicas, pruebas de humo y self-heal](https://github.com/AL07183522/faseIII/actions/runs/46325343313)).
+  Release con el artefacto: [modelo-v2.0.0](https://github.com/AL07183522/faseIII/releases/tag/modelo-v2.0.0).
+  En el registro de modelos v2.0.0 es el campeón y v1.0.0 quedó «retirado».
+- **Staging:** actualizado automáticamente por la CI en cada cambio aprobado de `main` (commits `gitops(staging)`).
 
 ## Arquitectura
 

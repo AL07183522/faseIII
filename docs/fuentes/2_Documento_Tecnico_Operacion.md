@@ -8,7 +8,7 @@
 | Alumno | Manuel de Jesus Ramiro Velázquez Tapia |
 | Matrícula | AL07183522 |
 | Docente | Luis Ariel Vazquez Piña |
-| Versión en operación | Modelo v2.0.0 · imagen `faseiii-backend:2.0.0-<sha>` |
+| Versión en operación | Modelo v2.0.0 · imagen `faseiii-backend:2.0.0-5fcdadb` (producción) |
 | Repositorio | <https://github.com/AL07183522/faseIII> |
 | Fecha | 29 de noviembre de 2026 |
 </div>
