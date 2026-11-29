@@ -40,7 +40,9 @@ jobs:
         run: |
           kubectl create namespace argocd
           kubectl apply -n argocd --server-side -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
-          kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
+          for d in argocd-repo-server argocd-redis argocd-server; do
+            kubectl -n argocd rollout status deploy/$d --timeout=300s
+          done
           kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
       - name: Precargar en el clúster las imágenes que declara Git
         run: |
@@ -55,12 +57,16 @@ jobs:
         run: kubectl apply -f despliegue/argocd/fraude-${{ inputs.entorno }}.yaml
       - name: Esperar sincronización (Synced + Healthy)
         run: |
-          for i in $(seq 1 60); do
+          for i in $(seq 1 90); do
             SYNC=$(kubectl -n argocd get application fraude-${{ inputs.entorno }} -o jsonpath='{.status.sync.status}')
             SALUD=$(kubectl -n argocd get application fraude-${{ inputs.entorno }} -o jsonpath='{.status.health.status}')
             REV=$(kubectl -n argocd get application fraude-${{ inputs.entorno }} -o jsonpath='{.status.sync.revision}')
             echo "[$i] sync=$SYNC salud=$SALUD revision=${REV:0:7}"
             [[ "$SYNC" == "Synced" && "$SALUD" == "Healthy" ]] && break
+            # Si el repo-server agotó el tiempo al generar manifiestos (ComparisonError), se fuerza una nueva comparación.
+            if [[ "$SYNC" == "Unknown" && $((i % 6)) == 0 ]]; then
+              kubectl -n argocd annotate application fraude-${{ inputs.entorno }} argocd.argoproj.io/refresh=hard --overwrite
+            fi
             sleep 5
           done
           [[ "$SYNC" == "Synced" && "$SALUD" == "Healthy" ]]
