@@ -1,0 +1,22 @@
+[project]
+name = "deteccion-fraude-faseiii"
+version = "2.0.0"
+description = "Pipeline de MLOps/GitOps para un modelo de detección de fraude transaccional."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# Pruebas del pipeline, de datos y del modelo. Las de la API están en fuentes/backend/tests.
+testpaths = ["pruebas"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E402"]  # matplotlib.use() debe ir antes de importar pyplot
+
+[tool.ruff.lint.isort]
+known-first-party = ["fuentes", "app"]

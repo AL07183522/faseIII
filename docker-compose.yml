@@ -1,22 +1,65 @@
+# Entorno simulado de producción: aplicación + monitoreo.
+#   make entrenar                 # genera modelos/modelo_fraude.joblib (aprobado por el gate)
+#   docker compose up -d --build
+# Aplicación http://localhost:8080 · API http://localhost:8000/docs
+# Prometheus http://localhost:9090 · Grafana http://localhost:3000 (acceso anónimo de solo lectura)
+# Los puertos se pueden cambiar con PUERTO_FRONTEND, PUERTO_BACKEND, PUERTO_PROMETHEUS y PUERTO_GRAFANA.
+
 services:
   backend:
     build:
       context: .
       dockerfile: fuentes/backend/Dockerfile
-    image: faseii-backend:1.0.0
-    container_name: fraude-backend
+      args:
+        MODELO_VERSION: ${MODELO_VERSION:-2.0.0}
+        GIT_SHA: ${GIT_SHA:-local}
+    image: ${IMAGEN_BACKEND:-faseiii-backend:local}
     ports:
-      - "8000:8000"
+      - "${PUERTO_BACKEND:-8000}:8000"
+    volumes:
+      - bitacora:/app/bitacora
     restart: unless-stopped
 
   frontend:
     build:
       context: fuentes/frontend
-    image: faseii-frontend:1.0.0
-    container_name: fraude-frontend
+    image: ${IMAGEN_FRONTEND:-faseiii-frontend:local}
     ports:
-      - "8080:80"
+      - "${PUERTO_FRONTEND:-8080}:80"
     depends_on:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./monitoreo/prometheus:/etc/prometheus:ro
+    ports:
+      - "${PUERTO_PROMETHEUS:-9090}:9090"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "false"
+      GF_USERS_DEFAULT_THEME: light
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/fraude.json
+    volumes:
+      - ./monitoreo/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoreo/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "${PUERTO_GRAFANA:-3000}:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  bitacora:

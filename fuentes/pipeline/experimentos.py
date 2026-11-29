@@ -38,27 +38,43 @@ def espacio_de_busqueda():
     for max_depth, min_leaf, max_features, excluir in itertools.product(
         [5, 7, 10], [4, 10, 20], ["sqrt", 0.5], [False, True]
     ):
-        configuraciones.append({
-            "algoritmo": "RandomForestClassifier",
-            "hiperparametros": {"n_estimators": 300, "max_depth": max_depth, "min_samples_split": 10,
-                                "min_samples_leaf": min_leaf, "max_features": max_features,
-                                "class_weight": "balanced"},
-            "variables_excluidas": POCO_INFORMATIVAS if excluir else [],
-        })
+        configuraciones.append(
+            {
+                "algoritmo": "RandomForestClassifier",
+                "hiperparametros": {
+                    "n_estimators": 300,
+                    "max_depth": max_depth,
+                    "min_samples_split": 10,
+                    "min_samples_leaf": min_leaf,
+                    "max_features": max_features,
+                    "class_weight": "balanced",
+                },
+                "variables_excluidas": POCO_INFORMATIVAS if excluir else [],
+            }
+        )
     # Gradient boosting y regresión logística como retadores de otra familia.
     for learning_rate, max_depth in itertools.product([0.05, 0.1], [3, 5]):
-        configuraciones.append({
-            "algoritmo": "HistGradientBoostingClassifier",
-            "hiperparametros": {"learning_rate": learning_rate, "max_depth": max_depth, "max_iter": 200,
-                                "l2_regularization": 1.0, "class_weight": "balanced"},
-            "variables_excluidas": [],
-        })
+        configuraciones.append(
+            {
+                "algoritmo": "HistGradientBoostingClassifier",
+                "hiperparametros": {
+                    "learning_rate": learning_rate,
+                    "max_depth": max_depth,
+                    "max_iter": 200,
+                    "l2_regularization": 1.0,
+                    "class_weight": "balanced",
+                },
+                "variables_excluidas": [],
+            }
+        )
     for c in [0.1, 1.0]:
-        configuraciones.append({
-            "algoritmo": "LogisticRegression",
-            "hiperparametros": {"C": c, "class_weight": "balanced"},
-            "variables_excluidas": [],
-        })
+        configuraciones.append(
+            {
+                "algoritmo": "LogisticRegression",
+                "hiperparametros": {"C": c, "class_weight": "balanced"},
+                "variables_excluidas": [],
+            }
+        )
     return configuraciones
 
 
@@ -113,10 +129,18 @@ def main():
     filas = []
     configuraciones = [
         # Línea base: la configuración de la fase II (v1.0.0).
-        {"algoritmo": "RandomForestClassifier",
-         "hiperparametros": {"n_estimators": 150, "max_depth": 7, "min_samples_split": 10, "min_samples_leaf": 4,
-                             "max_features": "sqrt", "class_weight": "balanced"},
-         "variables_excluidas": []},
+        {
+            "algoritmo": "RandomForestClassifier",
+            "hiperparametros": {
+                "n_estimators": 150,
+                "max_depth": 7,
+                "min_samples_split": 10,
+                "min_samples_leaf": 4,
+                "max_features": "sqrt",
+                "class_weight": "balanced",
+            },
+            "variables_excluidas": [],
+        },
         *espacio_de_busqueda(),
     ]
     for i, config in enumerate(configuraciones):
@@ -124,43 +148,83 @@ def main():
         resultado = evaluar_configuracion(config, params)
         with mlflow.start_run(run_name=etiqueta):
             mlflow.set_tags({"algoritmo": config["algoritmo"], "linea_base": str(i == 0)})
-            mlflow.log_params({**config["hiperparametros"], "variables_excluidas": ",".join(config["variables_excluidas"])
-                               or "ninguna"})
+            mlflow.log_params(
+                {
+                    **config["hiperparametros"],
+                    "variables_excluidas": ",".join(config["variables_excluidas"]) or "ninguna",
+                }
+            )
             mlflow.log_metrics({k: v for k, v in resultado.items() if k != "segundos"})
         filas.append({"configuracion": etiqueta, **resultado, "config": config})
-        print(f"{etiqueta:<34} PR-AUC {resultado['pr_auc_cv']:.4f}  brecha {resultado['brecha_sobreajuste']:.4f}  "
-              f"costo ${resultado['costo_cv_usd']:>7,}  FP {resultado['falsos_positivos_cv']:>3}  "
-              f"FN {resultado['falsos_negativos_cv']:>2}")
+        print(
+            f"{etiqueta:<34} PR-AUC {resultado['pr_auc_cv']:.4f}  brecha {resultado['brecha_sobreajuste']:.4f}  "
+            f"costo ${resultado['costo_cv_usd']:>7,}  FP {resultado['falsos_positivos_cv']:>3}  "
+            f"FN {resultado['falsos_negativos_cv']:>2}"
+        )
 
     tabla = pd.DataFrame(filas)
     limite = params["gates"]["brecha_sobreajuste_maxima"]
-    candidatos = tabla[tabla["brecha_sobreajuste"] <= limite].sort_values(["costo_cv_usd", "pr_auc_cv"],
-                                                                           ascending=[True, False])
+    candidatos = tabla[tabla["brecha_sobreajuste"] <= limite].sort_values(
+        ["costo_cv_usd", "pr_auc_cv"], ascending=[True, False]
+    )
     ganador = candidatos.iloc[0]
     base = tabla.iloc[0]
 
     DIR_REPORTES.mkdir(exist_ok=True)
     tabla.drop(columns="config").sort_values("costo_cv_usd").to_csv(DIR_REPORTES / "experimentos.csv", index=False)
-    escribir_json(DIR_REPORTES / "experimentos_ganador.json", {
-        "criterio": f"brecha <= {limite} y mínimo costo fuera de pliegue (desempate: mayor PR-AUC)",
-        "configuraciones_evaluadas": len(tabla),
-        "cumplen_brecha": len(candidatos),
-        "linea_base": {k: nativo(base[k]) for k in ("configuracion", "pr_auc_cv", "brecha_sobreajuste", "costo_cv_usd")},
-        "ganador": {"configuracion": ganador["configuracion"], **ganador["config"],
-                    **{k: nativo(ganador[k]) for k in ("pr_auc_cv", "brecha_sobreajuste", "costo_cv_usd", "umbral",
-                                               "falsos_positivos_cv", "falsos_negativos_cv")}},
-    })
+    escribir_json(
+        DIR_REPORTES / "experimentos_ganador.json",
+        {
+            "criterio": f"brecha <= {limite} y mínimo costo fuera de pliegue (desempate: mayor PR-AUC)",
+            "configuraciones_evaluadas": len(tabla),
+            "cumplen_brecha": len(candidatos),
+            "linea_base": {
+                k: nativo(base[k]) for k in ("configuracion", "pr_auc_cv", "brecha_sobreajuste", "costo_cv_usd")
+            },
+            "ganador": {
+                "configuracion": ganador["configuracion"],
+                **ganador["config"],
+                **{
+                    k: nativo(ganador[k])
+                    for k in (
+                        "pr_auc_cv",
+                        "brecha_sobreajuste",
+                        "costo_cv_usd",
+                        "umbral",
+                        "falsos_positivos_cv",
+                        "falsos_negativos_cv",
+                    )
+                },
+            },
+        },
+    )
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    colores = {"RandomForestClassifier": "#2b6cb0", "HistGradientBoostingClassifier": "#dd6b20",
-               "LogisticRegression": "#38a169"}
+    colores = {
+        "RandomForestClassifier": "#2b6cb0",
+        "HistGradientBoostingClassifier": "#dd6b20",
+        "LogisticRegression": "#38a169",
+    }
     for algoritmo, grupo in tabla.groupby(tabla["config"].map(lambda c: c["algoritmo"])):
-        ax.scatter(grupo["brecha_sobreajuste"], grupo["costo_cv_usd"], label=algoritmo, alpha=0.75,
-                   color=colores[algoritmo])
-    ax.scatter(base["brecha_sobreajuste"], base["costo_cv_usd"], s=180, facecolors="none", edgecolors="black",
-               label="Línea base v1.0.0")
-    ax.scatter(ganador["brecha_sobreajuste"], ganador["costo_cv_usd"], s=260, marker="*", color="#e53e3e",
-               label=f"Seleccionado: {ganador['configuracion']}")
+        ax.scatter(
+            grupo["brecha_sobreajuste"], grupo["costo_cv_usd"], label=algoritmo, alpha=0.75, color=colores[algoritmo]
+        )
+    ax.scatter(
+        base["brecha_sobreajuste"],
+        base["costo_cv_usd"],
+        s=180,
+        facecolors="none",
+        edgecolors="black",
+        label="Línea base v1.0.0",
+    )
+    ax.scatter(
+        ganador["brecha_sobreajuste"],
+        ganador["costo_cv_usd"],
+        s=260,
+        marker="*",
+        color="#e53e3e",
+        label=f"Seleccionado: {ganador['configuracion']}",
+    )
     ax.axvline(limite, linestyle="--", color="gray")
     ax.text(limite, ax.get_ylim()[1], f" límite gate {limite}", va="top", color="gray")
     ax.set_xlabel("Brecha de sobreajuste (ROC-AUC entrenamiento − validación cruzada)")
@@ -173,8 +237,10 @@ def main():
 
     print(f"\n{len(candidatos)}/{len(tabla)} configuraciones cumplen la brecha <= {limite}.")
     print(f"Línea base:  {base['configuracion']} costo ${base['costo_cv_usd']:,} brecha {base['brecha_sobreajuste']}")
-    print(f"Seleccionada: {ganador['configuracion']} costo ${ganador['costo_cv_usd']:,} "
-          f"brecha {ganador['brecha_sobreajuste']} PR-AUC {ganador['pr_auc_cv']}")
+    print(
+        f"Seleccionada: {ganador['configuracion']} costo ${ganador['costo_cv_usd']:,} "
+        f"brecha {ganador['brecha_sobreajuste']} PR-AUC {ganador['pr_auc_cv']}"
+    )
     print(f"Configuración: {ganador['config']}")
 
 

@@ -26,8 +26,9 @@ def registrar(registro, metricas, gate, nota=""):
     estado_previo = entrada["estado"] if entrada else None
     nueva = {
         "version": version,
-        "estado": estado_previo if estado_previo in ("produccion", "retirado") else
-        ("aprobado" if gate["aprobado"] else "rechazado"),
+        "estado": estado_previo
+        if estado_previo in ("produccion", "retirado")
+        else ("aprobado" if gate["aprobado"] else "rechazado"),
         "fecha_registro": entrada["fecha_registro"] if entrada else ahora_iso(),
         "algoritmo": metricas["algoritmo"],
         "hiperparametros": metricas["hiperparametros"],
@@ -143,8 +144,9 @@ def main(argv=None):
 
     registro = cargar_registro()
     if args.accion == "registrar":
-        entrada = registrar(registro, leer_json(DIR_REPORTES / "metricas.json"), leer_json(DIR_REPORTES / "gate.json"),
-                            args.nota)
+        entrada = registrar(
+            registro, leer_json(DIR_REPORTES / "metricas.json"), leer_json(DIR_REPORTES / "gate.json"), args.nota
+        )
         print(f"Versión {entrada['version']} registrada con estado «{entrada['estado']}».")
     elif args.accion == "promover":
         entrada = promover(registro, args.version, args.imagen, args.excepcion)
@@ -152,8 +154,10 @@ def main(argv=None):
     if args.accion in ("registrar", "promover"):
         escribir_json(RUTA_REGISTRO, registro)
     ficha = ficha_modelo(registro, cargar_params())
-    escribir_json(DIR_REPORTES / "registro_resumen.json",
-                  {"campeon": registro.get("campeon"), "versiones": [v["version"] for v in registro["versiones"]]})
+    escribir_json(
+        DIR_REPORTES / "registro_resumen.json",
+        {"campeon": registro.get("campeon"), "versiones": [v["version"] for v in registro["versiones"]]},
+    )
     (DIR_REPORTES / "ficha_modelo.md").write_text(ficha, encoding="utf-8")
     if args.accion == "ficha":
         print(ficha)

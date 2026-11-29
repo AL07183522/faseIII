@@ -45,20 +45,40 @@ def evaluar_gate(actual, gates, campeon=None, registrada=None):
         reglas.append({"regla": nombre, "ok": bool(ok), "valor": valor, "limite": limite})
 
     regla("PR-AUC mínimo", actual["pr_auc"] >= gates["pr_auc_minimo"], actual["pr_auc"], f">= {gates['pr_auc_minimo']}")
-    regla("Recall mínimo (umbral de costo)", actual["recall"] >= gates["recall_minimo"], actual["recall"],
-          f">= {gates['recall_minimo']}")
-    regla("Brecha de sobreajuste", actual["brecha_sobreajuste"] <= gates["brecha_sobreajuste_maxima"],
-          actual["brecha_sobreajuste"], f"<= {gates['brecha_sobreajuste_maxima']}")
-    regla("Latencia p95 de inferencia (ms)", actual["latencia_p95_ms"] <= gates["latencia_p95_maxima_ms"],
-          actual["latencia_p95_ms"], f"<= {gates['latencia_p95_maxima_ms']}")
+    regla(
+        "Recall mínimo (umbral de costo)",
+        actual["recall"] >= gates["recall_minimo"],
+        actual["recall"],
+        f">= {gates['recall_minimo']}",
+    )
+    regla(
+        "Brecha de sobreajuste",
+        actual["brecha_sobreajuste"] <= gates["brecha_sobreajuste_maxima"],
+        actual["brecha_sobreajuste"],
+        f"<= {gates['brecha_sobreajuste_maxima']}",
+    )
+    regla(
+        "Latencia p95 de inferencia (ms)",
+        actual["latencia_p95_ms"] <= gates["latencia_p95_maxima_ms"],
+        actual["latencia_p95_ms"],
+        f"<= {gates['latencia_p95_maxima_ms']}",
+    )
 
     if campeon is not None:
         limite_costo = round(campeon["costo_total_usd"] * (1 + gates["tolerancia_costo"]))
-        regla(f"Costo vs. campeón v{campeon['version']}", actual["costo_total_usd"] <= limite_costo,
-              actual["costo_total_usd"], f"<= {limite_costo}")
+        regla(
+            f"Costo vs. campeón v{campeon['version']}",
+            actual["costo_total_usd"] <= limite_costo,
+            actual["costo_total_usd"],
+            f"<= {limite_costo}",
+        )
         limite_pr = round(campeon["pr_auc"] - gates["tolerancia_pr_auc"], 4)
-        regla(f"PR-AUC vs. campeón v{campeon['version']}", actual["pr_auc"] >= limite_pr, actual["pr_auc"],
-              f">= {limite_pr}")
+        regla(
+            f"PR-AUC vs. campeón v{campeon['version']}",
+            actual["pr_auc"] >= limite_pr,
+            actual["pr_auc"],
+            f">= {limite_pr}",
+        )
 
     if registrada is not None:
         tolerancia = gates["tolerancia_reproducibilidad"]
@@ -85,7 +105,9 @@ def tabla_markdown(reporte):
         "| Regla | Valor | Límite | Resultado |",
         "|---|---|---|---|",
     ]
-    lineas += [f"| {r['regla']} | {r['valor']} | {r['limite']} | {'✅' if r['ok'] else '❌'} |" for r in reporte["reglas"]]
+    lineas += [
+        f"| {r['regla']} | {r['valor']} | {r['limite']} | {'✅' if r['ok'] else '❌'} |" for r in reporte["reglas"]
+    ]
     return "\n".join(lineas) + "\n"
 
 

@@ -24,7 +24,10 @@ codigo() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 comprobar "Frontend sirve index.html"          "200" "$(codigo "$URL/")"
 comprobar "Frontend sirve app.js"              "200" "$(codigo "$URL/app.js")"
 comprobar "Proxy /api/salud -> backend"        '"estado":"ok"' "$(curl -s "$URL/api/salud")"
-comprobar "Proxy /api/modelo -> backend"       '"RandomForestClassifier"' "$(curl -s "$URL/api/modelo")"
+modelo=$(curl -s "$URL/api/modelo")
+comprobar "Proxy /api/modelo -> backend"       '"RandomForestClassifier"' "$modelo"
+comprobar "El modelo expone versión"            '"version":"' "$modelo"
+comprobar "El modelo expone linaje (hash)"      '"artefacto_sha256":"' "$modelo"
 
 legitima=$(curl -s "$URL/api/ejemplo?tipo=legitima")
 fraude=$(curl -s "$URL/api/ejemplo?tipo=fraude")
@@ -39,6 +42,9 @@ echo "      fraude   -> $pred_fraude"
 
 comprobar "JSON incompleto devuelve 422"       "422" "$(codigo -X POST "$URL/api/predecir" -H 'Content-Type: application/json' -d '{"monto_transaccion": 1}')"
 comprobar "Ruta inexistente de la API da 404"  "404" "$(codigo "$URL/api/no-existe")"
+comprobar "Predicción trae id de auditoría"    '"id":"' "$pred_fraude"
+comprobar "Endpoint de monitoreo responde"     '"estado":"' "$(curl -s "$URL/api/monitoreo")"
+comprobar "/metrics NO se expone por nginx"    "404" "$(codigo "$URL/metrics")"
 
 echo
 if [[ $fallos -eq 0 ]]; then

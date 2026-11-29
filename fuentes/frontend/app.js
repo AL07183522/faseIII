@@ -44,6 +44,7 @@ function mostrarModelo(modelo) {
   const p = modelo.hiperparametros;
   const m = modelo.metricas_prueba;
   const filas = {
+    "Versión del modelo": `v${modelo.version}`,
     Algoritmo: modelo.algoritmo,
     Árboles: p.n_estimators,
     "Profundidad máx.": p.max_depth,
@@ -51,6 +52,7 @@ function mostrarModelo(modelo) {
     "ROC-AUC (prueba)": m.roc_auc,
     "PR-AUC (prueba)": m.pr_auc,
     "Recall (prueba)": m.umbral_optimo_costo.recall,
+    "Variables del modelo": `${modelo.variables.length} de ${modelo.variables_entrada.length}`,
   };
   infoModelo.innerHTML = Object.entries(filas)
     .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
@@ -102,7 +104,8 @@ async function iniciar() {
   try {
     await llamarApi("/salud");
     const modelo = await llamarApi("/modelo");
-    variables = modelo.variables;
+    // El formulario usa el contrato de la API (12 variables), no el subconjunto del modelo.
+    variables = modelo.variables_entrada;
     crearCampos();
     mostrarModelo(modelo);
     estadoApi.textContent = "API conectada";

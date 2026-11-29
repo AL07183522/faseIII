@@ -1,0 +1,65 @@
+# Reglas de alerta del servicio de detección de fraude.
+# Severidad "critica" = atención inmediata (on-call); "advertencia" = revisar en horario laboral.
+groups:
+  - name: disponibilidad
+    rules:
+      - alert: BackendCaido
+        expr: up{job="fraude-backend"} == 0
+        for: 30s
+        labels: {severidad: critica}
+        annotations:
+          resumen: "La API de fraude no responde a Prometheus"
+          accion: "Revisar el pod/contenedor; nginx devolverá 502 y la interfaz mostrará «API no disponible»."
+      - alert: TasaErroresServidorAlta
+        expr: |
+          sum(rate(fraude_peticiones_total{codigo=~"5.."}[2m]))
+            / clamp_min(sum(rate(fraude_peticiones_total[2m])), 1e-9) > 0.01
+        for: 2m
+        labels: {severidad: critica}
+        annotations:
+          resumen: "Más del 1 % de las peticiones termina en error 5xx"
+      - alert: LatenciaP95Alta
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(fraude_latencia_segundos_bucket{ruta="/api/predecir"}[2m]))) > 0.1
+        for: 2m
+        labels: {severidad: advertencia}
+        annotations:
+          resumen: "p95 de /api/predecir por encima de 100 ms (SLO)"
+      - alert: TasaValidacionAlta
+        expr: |
+          sum(rate(fraude_errores_validacion_total[5m]))
+            / clamp_min(sum(rate(fraude_peticiones_total{ruta="/api/predecir"}[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severidad: advertencia}
+        annotations:
+          resumen: "Más del 5 % de las transacciones llega con datos inválidos (posible cambio en el cliente)"
+
+  - name: modelo
+    rules:
+      - alert: DerivaDeDatosCritica
+        expr: max by (variable) (fraude_psi{variable!="probabilidad"}) > 0.25
+        for: 30s
+        labels: {severidad: critica}
+        annotations:
+          resumen: "PSI > 0.25 en {{ $labels.variable }}: la población cambió respecto al entrenamiento"
+          accion: "Ejecutar el reporte de deriva por lotes y abrir incidencia de reentrenamiento."
+      - alert: DerivaDeDatosModerada
+        expr: max by (variable) (fraude_psi{variable!="probabilidad"}) > 0.10
+        for: 2m
+        labels: {severidad: advertencia}
+        annotations:
+          resumen: "PSI entre 0.10 y 0.25 en {{ $labels.variable }}"
+      - alert: DerivaDePrediccion
+        expr: fraude_psi{variable="probabilidad"} > 0.25
+        for: 30s
+        labels: {severidad: critica}
+        annotations:
+          resumen: "La distribución de probabilidades del modelo cambió (PSI > 0.25)"
+      - alert: TasaBloqueosAnomala
+        expr: |
+          sum(rate(fraude_predicciones_total{nivel_riesgo="alto"}[5m]))
+            / clamp_min(sum(rate(fraude_predicciones_total[5m])), 1e-9) > 0.30
+        for: 2m
+        labels: {severidad: advertencia}
+        annotations:
+          resumen: "Más del 30 % de las transacciones se bloquea (línea base ≈ 13 %): impacto en clientes"

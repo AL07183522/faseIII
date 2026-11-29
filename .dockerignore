@@ -1,8 +1,16 @@
 .venv
 .git
+.github
 **/__pycache__
 **/.pytest_cache
-modelos
+.ruff_cache
 imagenes
+reportes
+docs
+despliegue
+monitoreo
+bitacora
+mlflow.db
+mlruns
 *.md
 *.MD

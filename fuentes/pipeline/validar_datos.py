@@ -12,7 +12,15 @@ import sys
 
 import pandas as pd
 
-from fuentes.pipeline.comun import DIR_REPORTES, RAIZ, ahora_iso, cargar_params, escribir_json, leer_json, sha256_archivo
+from fuentes.pipeline.comun import (
+    DIR_REPORTES,
+    RAIZ,
+    ahora_iso,
+    cargar_params,
+    escribir_json,
+    leer_json,
+    sha256_archivo,
+)
 
 
 def validar(datos: pd.DataFrame, contrato: dict) -> list[dict]:
@@ -27,13 +35,19 @@ def validar(datos: pd.DataFrame, contrato: dict) -> list[dict]:
     esperadas = set(variables) | {objetivo}
     faltantes = esperadas - set(datos.columns)
     sobrantes = set(datos.columns) - esperadas
-    comprobar("esquema_columnas", not faltantes and not sobrantes,
-              f"faltantes={sorted(faltantes)} sobrantes={sorted(sobrantes)}")
+    comprobar(
+        "esquema_columnas",
+        not faltantes and not sobrantes,
+        f"faltantes={sorted(faltantes)} sobrantes={sorted(sobrantes)}",
+    )
     if faltantes:
         return resultados  # sin columnas no tiene sentido seguir
 
-    comprobar("filas_minimas", len(datos) >= contrato["filas_minimas"],
-              f"{len(datos)} filas (mínimo {contrato['filas_minimas']})")
+    comprobar(
+        "filas_minimas",
+        len(datos) >= contrato["filas_minimas"],
+        f"{len(datos)} filas (mínimo {contrato['filas_minimas']})",
+    )
 
     nulos = int(datos[list(esperadas)].isna().sum().sum())
     comprobar("sin_nulos", nulos <= contrato["nulos_permitidos"], f"{nulos} valores nulos")
@@ -47,16 +61,22 @@ def validar(datos: pd.DataFrame, contrato: dict) -> list[dict]:
         comprobar(f"tipo:{variable}", numerica, str(columna.dtype))
         if numerica:
             minimo, maximo = float(columna.min()), float(columna.max())
-            comprobar(f"rango:{variable}", regla["minimo"] <= minimo and maximo <= regla["maximo"],
-                      f"[{minimo:.2f}, {maximo:.2f}] permitido [{regla['minimo']}, {regla['maximo']}]")
+            comprobar(
+                f"rango:{variable}",
+                regla["minimo"] <= minimo and maximo <= regla["maximo"],
+                f"[{minimo:.2f}, {maximo:.2f}] permitido [{regla['minimo']}, {regla['maximo']}]",
+            )
 
     valores = set(datos[objetivo].dropna().unique().tolist())
     comprobar("valores_objetivo", valores <= set(contrato["valores_objetivo"]), f"valores={sorted(valores)}")
 
     tasa = float(datos[objetivo].mean())
     limites = contrato["tasa_fraude"]
-    comprobar("tasa_fraude", limites["minima"] <= tasa <= limites["maxima"],
-              f"{tasa:.2%} (permitido {limites['minima']:.0%}-{limites['maxima']:.0%})")
+    comprobar(
+        "tasa_fraude",
+        limites["minima"] <= tasa <= limites["maxima"],
+        f"{tasa:.2%} (permitido {limites['minima']:.0%}-{limites['maxima']:.0%})",
+    )
     return resultados
 
 

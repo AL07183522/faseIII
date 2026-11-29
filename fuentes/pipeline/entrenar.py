@@ -162,8 +162,10 @@ def main():
     X, y = cargar_datos(params)
     X_train, X_test, y_train, y_test = particionar(X, y, params)
     print(f"Modelo v{version} ({p_modelo['algoritmo']}) — {X.shape[1]} variables")
-    print(f"Entrenamiento: {len(X_train)} registros ({int(y_train.sum())} fraudes) | "
-          f"Prueba: {len(X_test)} ({int(y_test.sum())} fraudes)")
+    print(
+        f"Entrenamiento: {len(X_train)} registros ({int(y_train.sum())} fraudes) | "
+        f"Prueba: {len(X_test)} ({int(y_test.sum())} fraudes)"
+    )
 
     inicio = time.perf_counter()
     prob_oof = probabilidades_oof(p_modelo["algoritmo"], p_modelo["hiperparametros"], X_train, y_train, params)
@@ -180,7 +182,7 @@ def main():
         modelo, X_test, y_test, scoring="average_precision", n_repeats=10, random_state=semilla, n_jobs=-1
     )
     importancias = dict(
-        sorted(zip(X.columns, np.round(permutacion.importances_mean, 4).tolist()), key=lambda par: -par[1])
+        sorted(zip(X.columns, np.round(permutacion.importances_mean, 4).tolist(), strict=True), key=lambda par: -par[1])
     )
 
     metricas = {
@@ -230,12 +232,18 @@ def main():
     graficar(y_test, prob_test, umbral, importancias, version)
 
     opt = metricas["umbral_optimo_costo"]
-    print(f"ROC-AUC {metricas['roc_auc']} | PR-AUC {metricas['pr_auc']} | "
-          f"brecha sobreajuste {metricas['sobreajuste']['brecha_roc_auc']}")
-    print(f"Umbral {umbral} -> recall {opt['recall']} precision {opt['precision']} "
-          f"FP {opt['matriz_confusion']['FP']} FN {opt['matriz_confusion']['FN']} costo ${opt['costo_total_usd']:,}")
-    print(f"Latencia p95 {metricas['latencia_inferencia_ms']['p95']} ms | artefacto "
-          f"{RUTA_ARTEFACTO.relative_to(RAIZ)} sha256 {linaje['artefacto_sha256'][:12]}")
+    print(
+        f"ROC-AUC {metricas['roc_auc']} | PR-AUC {metricas['pr_auc']} | "
+        f"brecha sobreajuste {metricas['sobreajuste']['brecha_roc_auc']}"
+    )
+    print(
+        f"Umbral {umbral} -> recall {opt['recall']} precision {opt['precision']} "
+        f"FP {opt['matriz_confusion']['FP']} FN {opt['matriz_confusion']['FN']} costo ${opt['costo_total_usd']:,}"
+    )
+    print(
+        f"Latencia p95 {metricas['latencia_inferencia_ms']['p95']} ms | artefacto "
+        f"{RUTA_ARTEFACTO.relative_to(RAIZ)} sha256 {linaje['artefacto_sha256'][:12]}"
+    )
 
 
 if __name__ == "__main__":
