@@ -12,6 +12,6 @@ labels:
   - pairs: {entorno: produccion}
 images:
   - name: ghcr.io/al07183522/faseiii-backend
-    newTag: pendiente
+    newTag: 2.0.0-5fcdadb
   - name: ghcr.io/al07183522/faseiii-frontend
-    newTag: pendiente
+    newTag: 2.0.0-5fcdadb

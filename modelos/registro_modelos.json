@@ -1,10 +1,10 @@
 {
   "modelo": "deteccion-fraude-transaccional",
-  "campeon": "1.0.0",
+  "campeon": "2.0.0",
   "versiones": [
     {
       "version": "1.0.0",
-      "estado": "produccion",
+      "estado": "retirado",
       "fecha_registro": "2026-11-29T22:08:08+00:00",
       "algoritmo": "RandomForestClassifier",
       "hiperparametros": {
@@ -60,11 +60,12 @@
       "excepcion_gate": {
         "motivo": "Modelo heredado de la fase II, desplegado antes de que existiera el quality gate. Se mantiene como línea base hasta que un retador lo supere.",
         "fecha": "2026-11-29T22:08:10+00:00"
-      }
+      },
+      "retirado_en": "2026-11-29T23:31:18+00:00"
     },
     {
       "version": "2.0.0",
-      "estado": "aprobado",
+      "estado": "produccion",
       "fecha_registro": "2026-11-29T22:13:03+00:00",
       "algoritmo": "RandomForestClassifier",
       "hiperparametros": {
@@ -112,8 +113,8 @@
         "fecha": "2026-11-29T22:12:54+00:00",
         "comparado_con": "1.0.0"
       },
-      "imagen": null,
-      "promovido_en": null,
+      "imagen": "ghcr.io/al07183522/faseiii-backend:2.0.0-5fcdadb",
+      "promovido_en": "2026-11-29T23:31:18+00:00",
       "nota": "Optimización: RF más profundo (max_depth 10, 300 árboles) sin uso_vpn_proxy ni transaccion_internacional. Seleccionado entre 43 configuraciones registradas en MLflow."
     }
   ]
