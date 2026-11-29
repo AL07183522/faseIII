@@ -141,7 +141,7 @@ jobs:
             reportes/monitoreo_ci.json
             reportes/deriva/
       - name: Publicar imágenes en GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           for img in backend frontend; do
@@ -152,7 +152,7 @@ jobs:
 
   gitops-staging:
     name: 4 · Commit GitOps a staging
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: contenedores
     runs-on: ubuntu-latest
     permissions:
