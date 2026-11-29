@@ -15,6 +15,6 @@ patches:
         value: 1
 images:
   - name: ghcr.io/al07183522/faseiii-backend
-    newTag: 2.0.0-c9b20a1
+    newTag: 2.0.0-530888e
   - name: ghcr.io/al07183522/faseiii-frontend
-    newTag: 2.0.0-c9b20a1
+    newTag: 2.0.0-530888e
