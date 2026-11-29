@@ -1,0 +1,4 @@
+{"concurrencia": 1, "rps": 40.6, "media": 24.37, "p95": 57.51}
+{"concurrencia": 2, "rps": 56.3, "media": 35.33, "p95": 84.74}
+{"concurrencia": 4, "rps": 65.7, "media": 60.64, "p95": 102.17}
+{"concurrencia": 8, "rps": 61.3, "media": 129.95, "p95": 200.02}

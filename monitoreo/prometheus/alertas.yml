@@ -62,4 +62,4 @@ groups:
         for: 2m
         labels: {severidad: advertencia}
         annotations:
-          resumen: "Más del 30 % de las transacciones se bloquea (línea base ≈ 13 %): impacto en clientes"
+          resumen: "Más del 30 % de las transacciones se bloquea (línea base ≈ 16 %): impacto en clientes"

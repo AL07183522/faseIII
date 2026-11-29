@@ -1,0 +1,3 @@
+Bitácora original: 2062 registros -> (2062, None)
+Registro 501 alterado (nivel bajo -> bajo, probabilidad -> 0.01): (500, 'línea 501: el contenido no coincide con su hash (registro modificado)')
+Registro 1000 borrado: (999, 'línea 1000: el hash anterior no coincide (registro borrado o reordenado)')

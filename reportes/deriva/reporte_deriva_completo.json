@@ -1,0 +1,39 @@
+{
+  "fecha": "2026-11-29T22:31:43+00:00",
+  "bitacora": "bitacora/predicciones.jsonl",
+  "predicciones_analizadas": 2062,
+  "periodo": {
+    "desde": "2026-11-29T22:21:12.549+00:00",
+    "hasta": "2026-11-29T22:31:29.274+00:00"
+  },
+  "versiones_modelo": {
+    "2.0.0": 2062
+  },
+  "modelo_referencia": "2.0.0",
+  "estado": "advertencia",
+  "recomendacion": "Deriva moderada: vigilar la tendencia en la siguiente ventana.",
+  "variables_en_alerta": [],
+  "variables_en_advertencia": [
+    "score_dispositivo_nuevo",
+    "distancia_geografica_ip"
+  ],
+  "psi": {
+    "score_dispositivo_nuevo": 0.1457,
+    "distancia_geografica_ip": 0.12,
+    "probabilidad": 0.0823,
+    "desvio_monto_habitual": 0.0665,
+    "frecuencia_24h": 0.0102,
+    "tipo_comercio_riesgo": 0.0081,
+    "ratio_limite_credito": 0.0066,
+    "hora_transaccion_riesgo": 0.0056,
+    "antiguedad_cuenta_meses": 0.0054,
+    "intentos_fallidos_previos": 0.0029,
+    "monto_transaccion": 0.0018
+  },
+  "distribucion_riesgo": {
+    "bajo": 0.4234,
+    "medio": 0.4093,
+    "alto": 0.1673
+  },
+  "probabilidad_media": 0.2706
+}

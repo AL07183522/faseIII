@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-11-29T22:32:02+00:00",
+  "bitacora": "/private/tmp/claude-502/-Users-manu-Documents-Actividad5/ec5e77e9-d007-4586-b747-2d03978f62a7/scratchpad/deriva.jsonl",
+  "predicciones_analizadas": 881,
+  "periodo": {
+    "desde": "2026-11-29T22:27:50.651+00:00",
+    "hasta": "2026-11-29T22:31:29.274+00:00"
+  },
+  "versiones_modelo": {
+    "2.0.0": 881
+  },
+  "modelo_referencia": "2.0.0",
+  "estado": "alerta",
+  "recomendacion": "Deriva significativa: abrir incidencia de reentrenamiento, etiquetar una muestra reciente con la mesa de fraude y evaluar un retador con datos actualizados antes de cambiar el umbral.",
+  "variables_en_alerta": [
+    "score_dispositivo_nuevo",
+    "distancia_geografica_ip",
+    "probabilidad",
+    "desvio_monto_habitual"
+  ],
+  "variables_en_advertencia": [],
+  "psi": {
+    "score_dispositivo_nuevo": 0.6752,
+    "distancia_geografica_ip": 0.5962,
+    "probabilidad": 0.5197,
+    "desvio_monto_habitual": 0.3028,
+    "frecuencia_24h": 0.0261,
+    "antiguedad_cuenta_meses": 0.025,
+    "tipo_comercio_riesgo": 0.0135,
+    "intentos_fallidos_previos": 0.0105,
+    "hora_transaccion_riesgo": 0.0099,
+    "monto_transaccion": 0.0083,
+    "ratio_limite_credito": 0.0068
+  },
+  "distribucion_riesgo": {
+    "medio": 0.5471,
+    "bajo": 0.2724,
+    "alto": 0.1805
+  },
+  "probabilidad_media": 0.3038
+}

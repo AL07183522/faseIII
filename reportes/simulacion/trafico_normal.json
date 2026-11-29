@@ -1,0 +1,19 @@
+{
+  "escenario": "normal",
+  "peticiones": 1200,
+  "duracion_s": 287.99,
+  "rps": 4.2,
+  "codigos": {
+    "200": 1177,
+    "422": 23
+  },
+  "niveles_riesgo": {
+    "bajo": 632,
+    "medio": 361,
+    "alto": 184
+  },
+  "latencia_ms": {
+    "media": 53.19,
+    "p95": 137.93
+  }
+}

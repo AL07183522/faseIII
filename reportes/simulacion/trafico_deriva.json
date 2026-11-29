@@ -1,0 +1,19 @@
+{
+  "escenario": "deriva",
+  "peticiones": 900,
+  "duracion_s": 219.69,
+  "rps": 4.1,
+  "codigos": {
+    "200": 881,
+    "422": 19
+  },
+  "niveles_riesgo": {
+    "medio": 482,
+    "bajo": 240,
+    "alto": 159
+  },
+  "latencia_ms": {
+    "media": 68.41,
+    "p95": 176.34
+  }
+}

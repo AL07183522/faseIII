@@ -1,0 +1,24 @@
+{
+  "fecha": "2026-11-29T22:32:31+00:00",
+  "bitacora": "bitacora/predicciones.jsonl",
+  "registros": 2062,
+  "integridad": "ok",
+  "registros_validos": 2062,
+  "error": null,
+  "periodo": {
+    "desde": "2026-11-29T22:21:12.549+00:00",
+    "hasta": "2026-11-29T22:31:29.274+00:00"
+  },
+  "versiones_modelo": {
+    "2.0.0": 2062
+  },
+  "artefactos": {
+    "ebecc87a3efc": 2062
+  },
+  "decisiones": {
+    "bajo": 873,
+    "alto": 345,
+    "medio": 844
+  },
+  "ultimo_hash": "69f39815d13ceca38819c27cda5bf22337ffec5c8e25d28c64d33f30e318c774"
+}
