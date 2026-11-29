@@ -81,7 +81,7 @@ faseII/
 URL base: `http://localhost:8000/api` (directo) o `http://localhost:8080/api` (a través del frontend).
 La documentación interactiva (Swagger/OpenAPI) se genera automáticamente en `http://localhost:8000/docs`.
 
-![Swagger de la API](imagenes/api_swagger_docs.jpg)
+![Swagger de la API](../../imagenes/api_swagger_docs.jpg)
 
 | Método | Ruta | Descripción | Respuesta |
 |---|---|---|---|
@@ -218,7 +218,7 @@ Resultado obtenido:
   (`depends_on: condition: service_healthy`).
 - Prueba de integración tras la reconstrucción: «Todas las pruebas de integración pasaron».
 
-![Frontend evaluando un ejemplo de fraude](imagenes/app_frontend_prediccion.jpg)
+![Frontend evaluando un ejemplo de fraude](../../imagenes/app_frontend_prediccion.jpg)
 
 **Ejecución sin Docker (desarrollo):**
 
@@ -266,7 +266,7 @@ pliegue del entrenamiento; el conjunto de prueba solo se usó para medir.
 
 | Umbral 0.50 | Umbral 0.14 |
 |---|---|
-| ![Matriz de confusión con umbral 0.5](imagenes/rf_matriz_confusion_umbral_0_5.png) | ![Matriz de confusión con umbral 0.14](imagenes/rf_matriz_confusion_umbral_optimo.png) |
+| ![Matriz de confusión con umbral 0.5](../../imagenes/rf_matriz_confusion_umbral_0_5.png) | ![Matriz de confusión con umbral 0.14](../../imagenes/rf_matriz_confusion_umbral_optimo.png) |
 
 - Bajar el umbral a 0.14 reduce los fraudes no detectados de 18 a 4 y el costo total un **42 %**.
 - A cambio, las falsas alarmas suben de 38 a 411 (63 % de las legítimas). Por costo directo conviene,
@@ -276,7 +276,7 @@ pliegue del entrenamiento; el conjunto de prueba solo se usó para medir.
 
 **Importancia de variables**
 
-![Importancia de variables](imagenes/rf_importancia_variables.png)
+![Importancia de variables](../../imagenes/rf_importancia_variables.png)
 
 | Variable | Importancia |
 |---|---|

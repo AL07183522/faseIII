@@ -4,7 +4,7 @@ Este manual explica cómo desplegar en **Amazon Web Services (AWS)** el detector
 (frontend nginx + API FastAPI con el modelo Random Forest), y cómo integrar **Amazon Bedrock**
 para añadir explicaciones en lenguaje natural de cada predicción.
 
-> Complementa a [CHANGELOG.md](CHANGELOG.md), que describe la arquitectura, la construcción de
+> Complementa a [DOCUMENTACION_FASE_II.md](DOCUMENTACION_FASE_II.md), que describe la arquitectura, la construcción de
 > los contenedores y las pruebas en local.
 
 ---
