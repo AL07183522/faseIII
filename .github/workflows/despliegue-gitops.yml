@@ -44,6 +44,13 @@ jobs:
             kubectl -n argocd rollout status deploy/$d --timeout=300s
           done
           kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
+      - name: metrics-server (lo requiere el HPA de producción; un clúster gestionado ya lo trae)
+        run: |
+          kubectl apply -f "https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml"
+          # kind usa certificados autofirmados en el kubelet
+          kubectl -n kube-system patch deploy metrics-server --type=json \
+            -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+          kubectl -n kube-system rollout status deploy/metrics-server --timeout=180s
       - name: Precargar en el clúster las imágenes que declara Git
         run: |
           ETIQUETA=$(grep -A1 'faseiii-backend$' despliegue/k8s/overlays/${{ inputs.entorno }}/kustomization.yaml | awk '/newTag/ {print $2}')
