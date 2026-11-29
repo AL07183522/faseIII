@@ -9,8 +9,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from app.auditoria import verificar_cadena
 from app.main import BITACORA, COLUMNAS, DATOS, LIMITE_VALOR, UMBRAL, VARIABLES_API, VERSION_MODELO, app
-from app.monitoreo import MonitorDeriva, verificar_cadena
+from app.monitoreo import MonitorDeriva
 
 cliente = TestClient(app)
 

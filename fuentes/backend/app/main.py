@@ -30,6 +30,7 @@ from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.auditoria import BitacoraAuditoria
 from app.monitoreo import (
     ERRORES_VALIDACION,
     LATENCIA,
@@ -37,7 +38,6 @@ from app.monitoreo import (
     PETICIONES,
     PREDICCIONES,
     PROBABILIDAD,
-    BitacoraAuditoria,
     MonitorDeriva,
 )
 

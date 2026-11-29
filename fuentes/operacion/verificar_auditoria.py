@@ -16,7 +16,7 @@ from collections import Counter
 from fuentes.pipeline.comun import DIR_REPORTES, RAIZ, ahora_iso, escribir_json
 
 sys.path.insert(0, str(RAIZ / "fuentes" / "backend"))
-from app.monitoreo import verificar_cadena  # noqa: E402
+from app.auditoria import verificar_cadena  # noqa: E402
 
 
 def main(argv=None):
