@@ -1,0 +1,46 @@
+# Parámetros del pipeline de MLOps. Es la única fuente de verdad del modelo:
+# cualquier cambio aquí pasa por un pull request, la CI lo reentrena, lo evalúa
+# contra el modelo en producción (quality gate) y, si lo aprueba, se despliega
+# mediante GitOps.
+
+datos:
+  ruta: datos/datos_fraude.csv
+  contrato: datos/contrato_datos.json
+  objetivo: es_fraude
+  proporcion_prueba: 0.30
+  semilla: 42
+
+negocio:
+  costo_falso_negativo_usd: 1500   # fraude no detectado
+  costo_falso_positivo_usd: 25     # falsa alarma
+  transacciones_mensuales: 1000000 # volumen usado para proyectar el impacto
+
+modelo:
+  version: 1.0.0
+  algoritmo: RandomForestClassifier
+  variables_excluidas: []
+  hiperparametros:
+    n_estimators: 150
+    max_depth: 7
+    min_samples_split: 10
+    min_samples_leaf: 4
+    max_features: sqrt
+    class_weight: balanced
+  pliegues_validacion: 5
+
+# Criterios de aceptación (quality gate). Un modelo nuevo solo se publica si
+# cumple todos los absolutos y no es peor que el campeón en producción.
+gates:
+  pr_auc_minimo: 0.70
+  recall_minimo: 0.90
+  brecha_sobreajuste_maxima: 0.07      # ROC-AUC entrenamiento - validación cruzada (0.06 solo lo cumplía un modelo subajustado; ver bitácora)
+  tolerancia_costo: 0.05               # el retador puede costar hasta 5 % más que el campeón
+  tolerancia_pr_auc: 0.02              # y perder hasta 0.02 de PR-AUC
+  latencia_p95_maxima_ms: 50           # inferencia de una transacción en proceso
+  tolerancia_reproducibilidad: 0.01    # diferencia máxima vs. métricas registradas
+
+monitoreo:
+  psi_advertencia: 0.10
+  psi_alerta: 0.25
+  ventana_predicciones: 500   # tamaño de la ventana deslizante de la API
+  intervalos_psi: 10

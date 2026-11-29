@@ -1,0 +1,24 @@
+{
+  "descripcion": "Contrato de datos del dataset de transacciones. Lo verifica fuentes/pipeline/validar_datos.py en cada ejecución del pipeline.",
+  "version": "1.0",
+  "objetivo": "es_fraude",
+  "valores_objetivo": [0, 1],
+  "filas_minimas": 2000,
+  "tasa_fraude": {"minima": 0.05, "maxima": 0.25},
+  "nulos_permitidos": 0,
+  "duplicados_maximos": 0.01,
+  "variables": {
+    "monto_transaccion":         {"tipo": "float", "minimo": -15, "maximo": 15},
+    "frecuencia_24h":            {"tipo": "float", "minimo": -15, "maximo": 15},
+    "desvio_monto_habitual":     {"tipo": "float", "minimo": -15, "maximo": 15},
+    "distancia_geografica_ip":   {"tipo": "float", "minimo": -15, "maximo": 15},
+    "score_dispositivo_nuevo":   {"tipo": "float", "minimo": -15, "maximo": 15},
+    "intentos_fallidos_previos": {"tipo": "float", "minimo": -15, "maximo": 15},
+    "antiguedad_cuenta_meses":   {"tipo": "float", "minimo": -15, "maximo": 15},
+    "hora_transaccion_riesgo":   {"tipo": "float", "minimo": -15, "maximo": 15},
+    "tipo_comercio_riesgo":      {"tipo": "float", "minimo": -15, "maximo": 15},
+    "uso_vpn_proxy":             {"tipo": "float", "minimo": -15, "maximo": 15},
+    "transaccion_internacional": {"tipo": "float", "minimo": -15, "maximo": 15},
+    "ratio_limite_credito":      {"tipo": "float", "minimo": -15, "maximo": 15}
+  }
+}

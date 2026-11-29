@@ -1,0 +1,66 @@
+{
+  "modelo": "deteccion-fraude-transaccional",
+  "campeon": "1.0.0",
+  "versiones": [
+    {
+      "version": "1.0.0",
+      "estado": "produccion",
+      "fecha_registro": "2026-11-29T22:08:08+00:00",
+      "algoritmo": "RandomForestClassifier",
+      "hiperparametros": {
+        "n_estimators": 150,
+        "max_depth": 7,
+        "min_samples_split": 10,
+        "min_samples_leaf": 4,
+        "max_features": "sqrt",
+        "class_weight": "balanced"
+      },
+      "variables": [
+        "monto_transaccion",
+        "frecuencia_24h",
+        "desvio_monto_habitual",
+        "distancia_geografica_ip",
+        "score_dispositivo_nuevo",
+        "intentos_fallidos_previos",
+        "antiguedad_cuenta_meses",
+        "hora_transaccion_riesgo",
+        "tipo_comercio_riesgo",
+        "uso_vpn_proxy",
+        "transaccion_internacional",
+        "ratio_limite_credito"
+      ],
+      "metricas": {
+        "roc_auc": 0.9216,
+        "pr_auc": 0.7686,
+        "umbral": 0.14,
+        "recall": 0.957,
+        "precision": 0.178,
+        "tasa_falsas_alarmas": 0.6256,
+        "falsos_negativos": 4,
+        "falsos_positivos": 411,
+        "costo_total_usd": 16275,
+        "brecha_sobreajuste": 0.0734,
+        "latencia_p95_ms": 4.62
+      },
+      "linaje": {
+        "fecha_entrenamiento": "2026-11-29T22:07:37+00:00",
+        "git_sha": "79c3111",
+        "datos_sha256": "01df51854f178c73c867c86953cdc60aaccdc1b481f430d43ac433251a6ace06",
+        "params_sha256": "db28a88cf9bf275c8d342a25dfc6773d4abaab7cb286755751cf5c83cf28906b",
+        "artefacto_sha256": "706ad4d3e377be0bfb1e87d06502516254fa84df282448d9fead828e8dbe61cd"
+      },
+      "gate": {
+        "aprobado": false,
+        "fecha": "2026-11-29T22:07:41+00:00",
+        "comparado_con": null
+      },
+      "imagen": "faseii-backend:1.0.0",
+      "promovido_en": "2026-11-29T22:08:10+00:00",
+      "nota": "Modelo de la fase II (Random Forest base). Se registra como línea base.",
+      "excepcion_gate": {
+        "motivo": "Modelo heredado de la fase II, desplegado antes de que existiera el quality gate. Se mantiene como línea base hasta que un retador lo supere.",
+        "fecha": "2026-11-29T22:08:10+00:00"
+      }
+    }
+  ]
+}

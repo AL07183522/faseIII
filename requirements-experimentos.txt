@@ -1,0 +1,3 @@
+# Seguimiento de experimentos de optimización (opcional, solo en local).
+-r requirements.txt
+mlflow==3.18.0

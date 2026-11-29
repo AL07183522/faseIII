@@ -3,4 +3,13 @@ __pycache__/
 *.pyc
 .DS_Store
 .pytest_cache/
-modelos/
+.ruff_cache/
+# Los artefactos binarios del modelo no se versionan en Git: se publican como
+# artefactos de la CI, en GitHub Releases y dentro de la imagen del backend.
+# El registro de modelos (JSON) sí se versiona.
+modelos/*.joblib
+mlflow.db
+mlruns/
+mlartifacts/
+bitacora/
+reportes/deriva/tmp/

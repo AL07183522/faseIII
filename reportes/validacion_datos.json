@@ -1,0 +1,161 @@
+{
+  "fecha": "2026-11-29T22:07:21+00:00",
+  "datos": "/Users/manu/Documents/faseIII/datos/datos_fraude.csv",
+  "datos_sha256": "01df51854f178c73c867c86953cdc60aaccdc1b481f430d43ac433251a6ace06",
+  "filas": 2500,
+  "tasa_fraude": 0.124,
+  "comprobaciones": 30,
+  "fallidas": 0,
+  "resultados": [
+    {
+      "nombre": "esquema_columnas",
+      "ok": true,
+      "detalle": "faltantes=[] sobrantes=[]"
+    },
+    {
+      "nombre": "filas_minimas",
+      "ok": true,
+      "detalle": "2500 filas (mínimo 2000)"
+    },
+    {
+      "nombre": "sin_nulos",
+      "ok": true,
+      "detalle": "0 valores nulos"
+    },
+    {
+      "nombre": "duplicados",
+      "ok": true,
+      "detalle": "0.00% filas duplicadas"
+    },
+    {
+      "nombre": "tipo:monto_transaccion",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:monto_transaccion",
+      "ok": true,
+      "detalle": "[-6.89, 5.89] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:frecuencia_24h",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:frecuencia_24h",
+      "ok": true,
+      "detalle": "[-6.47, 6.81] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:desvio_monto_habitual",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:desvio_monto_habitual",
+      "ok": true,
+      "detalle": "[-9.44, 8.56] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:distancia_geografica_ip",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:distancia_geografica_ip",
+      "ok": true,
+      "detalle": "[-7.29, 10.06] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:score_dispositivo_nuevo",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:score_dispositivo_nuevo",
+      "ok": true,
+      "detalle": "[-5.83, 4.49] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:intentos_fallidos_previos",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:intentos_fallidos_previos",
+      "ok": true,
+      "detalle": "[-5.67, 7.51] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:antiguedad_cuenta_meses",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:antiguedad_cuenta_meses",
+      "ok": true,
+      "detalle": "[-6.47, 6.50] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:hora_transaccion_riesgo",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:hora_transaccion_riesgo",
+      "ok": true,
+      "detalle": "[-5.72, 7.94] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:tipo_comercio_riesgo",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:tipo_comercio_riesgo",
+      "ok": true,
+      "detalle": "[-7.00, 3.97] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:uso_vpn_proxy",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:uso_vpn_proxy",
+      "ok": true,
+      "detalle": "[-3.05, 3.94] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:transaccion_internacional",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:transaccion_internacional",
+      "ok": true,
+      "detalle": "[-3.29, 3.90] permitido [-15, 15]"
+    },
+    {
+      "nombre": "tipo:ratio_limite_credito",
+      "ok": true,
+      "detalle": "float64"
+    },
+    {
+      "nombre": "rango:ratio_limite_credito",
+      "ok": true,
+      "detalle": "[-5.61, 6.21] permitido [-15, 15]"
+    },
+    {
+      "nombre": "valores_objetivo",
+      "ok": true,
+      "detalle": "valores=[0, 1]"
+    },
+    {
+      "nombre": "tasa_fraude",
+      "ok": true,
+      "detalle": "12.40% (permitido 5%-25%)"
+    }
+  ]
+}
