@@ -16,12 +16,15 @@ negocio:
   transacciones_mensuales: 1000000 # volumen usado para proyectar el impacto
 
 modelo:
-  version: 1.0.0
+  version: 2.0.0
   algoritmo: RandomForestClassifier
-  variables_excluidas: []
+  # Importancia < 2 % en la fase II; quitarlas reduce sobreajuste y costo (reportes/experimentos.csv).
+  variables_excluidas:
+    - uso_vpn_proxy
+    - transaccion_internacional
   hiperparametros:
-    n_estimators: 150
-    max_depth: 7
+    n_estimators: 300
+    max_depth: 10
     min_samples_split: 10
     min_samples_leaf: 4
     max_features: sqrt

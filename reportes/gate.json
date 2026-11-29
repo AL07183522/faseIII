@@ -1,0 +1,57 @@
+{
+  "fecha": "2026-11-29T22:12:54+00:00",
+  "version": "2.0.0",
+  "campeon": "1.0.0",
+  "aprobado": true,
+  "metricas": {
+    "roc_auc": 0.9346,
+    "pr_auc": 0.8075,
+    "umbral": 0.15,
+    "recall": 0.957,
+    "precision": 0.255,
+    "tasa_falsas_alarmas": 0.3957,
+    "falsos_negativos": 4,
+    "falsos_positivos": 260,
+    "costo_total_usd": 12500,
+    "brecha_sobreajuste": 0.0642,
+    "latencia_p95_ms": 8.68
+  },
+  "reglas": [
+    {
+      "regla": "PR-AUC mínimo",
+      "ok": true,
+      "valor": 0.8075,
+      "limite": ">= 0.7"
+    },
+    {
+      "regla": "Recall mínimo (umbral de costo)",
+      "ok": true,
+      "valor": 0.957,
+      "limite": ">= 0.9"
+    },
+    {
+      "regla": "Brecha de sobreajuste",
+      "ok": true,
+      "valor": 0.0642,
+      "limite": "<= 0.07"
+    },
+    {
+      "regla": "Latencia p95 de inferencia (ms)",
+      "ok": true,
+      "valor": 8.68,
+      "limite": "<= 50"
+    },
+    {
+      "regla": "Costo vs. campeón v1.0.0",
+      "ok": true,
+      "valor": 12500,
+      "limite": "<= 17089"
+    },
+    {
+      "regla": "PR-AUC vs. campeón v1.0.0",
+      "ok": true,
+      "valor": 0.8075,
+      "limite": ">= 0.7486"
+    }
+  ]
+}

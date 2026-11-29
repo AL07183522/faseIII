@@ -1,0 +1,33 @@
+{
+  "criterio": "brecha <= 0.07 y mínimo costo fuera de pliegue (desempate: mayor PR-AUC)",
+  "configuraciones_evaluadas": 43,
+  "cumplen_brecha": 27,
+  "linea_base": {
+    "configuracion": "BASE v1.0.0",
+    "pr_auc_cv": 0.7754,
+    "brecha_sobreajuste": 0.0734,
+    "costo_cv_usd": "33800"
+  },
+  "ganador": {
+    "configuracion": "RF d10 hoja4 mfsqrt -2var",
+    "algoritmo": "RandomForestClassifier",
+    "hiperparametros": {
+      "n_estimators": 300,
+      "max_depth": 10,
+      "min_samples_split": 10,
+      "min_samples_leaf": 4,
+      "max_features": "sqrt",
+      "class_weight": "balanced"
+    },
+    "variables_excluidas": [
+      "uso_vpn_proxy",
+      "transaccion_internacional"
+    ],
+    "pr_auc_cv": 0.8122,
+    "brecha_sobreajuste": 0.0642,
+    "costo_cv_usd": "27450",
+    "umbral": 0.15,
+    "falsos_positivos_cv": "678",
+    "falsos_negativos_cv": "7"
+  }
+}

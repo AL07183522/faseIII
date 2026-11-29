@@ -61,6 +61,60 @@
         "motivo": "Modelo heredado de la fase II, desplegado antes de que existiera el quality gate. Se mantiene como línea base hasta que un retador lo supere.",
         "fecha": "2026-11-29T22:08:10+00:00"
       }
+    },
+    {
+      "version": "2.0.0",
+      "estado": "aprobado",
+      "fecha_registro": "2026-11-29T22:13:03+00:00",
+      "algoritmo": "RandomForestClassifier",
+      "hiperparametros": {
+        "n_estimators": 300,
+        "max_depth": 10,
+        "min_samples_split": 10,
+        "min_samples_leaf": 4,
+        "max_features": "sqrt",
+        "class_weight": "balanced"
+      },
+      "variables": [
+        "monto_transaccion",
+        "frecuencia_24h",
+        "desvio_monto_habitual",
+        "distancia_geografica_ip",
+        "score_dispositivo_nuevo",
+        "intentos_fallidos_previos",
+        "antiguedad_cuenta_meses",
+        "hora_transaccion_riesgo",
+        "tipo_comercio_riesgo",
+        "ratio_limite_credito"
+      ],
+      "metricas": {
+        "roc_auc": 0.9346,
+        "pr_auc": 0.8075,
+        "umbral": 0.15,
+        "recall": 0.957,
+        "precision": 0.255,
+        "tasa_falsas_alarmas": 0.3957,
+        "falsos_negativos": 4,
+        "falsos_positivos": 260,
+        "costo_total_usd": 12500,
+        "brecha_sobreajuste": 0.0642,
+        "latencia_p95_ms": 8.68
+      },
+      "linaje": {
+        "fecha_entrenamiento": "2026-11-29T22:12:50+00:00",
+        "git_sha": "be9de40",
+        "datos_sha256": "01df51854f178c73c867c86953cdc60aaccdc1b481f430d43ac433251a6ace06",
+        "params_sha256": "ea0f93d7bc0d37c8d9cfd0db19be976b350a1000c337bed9c752e6fc434357cd",
+        "artefacto_sha256": "ebecc87a3efc340b242d410e40ec9aa754bbecce5104d75535b49c33a58b9a9c"
+      },
+      "gate": {
+        "aprobado": true,
+        "fecha": "2026-11-29T22:12:54+00:00",
+        "comparado_con": "1.0.0"
+      },
+      "imagen": null,
+      "promovido_en": null,
+      "nota": "Optimización: RF más profundo (max_depth 10, 300 árboles) sin uso_vpn_proxy ni transaccion_internacional. Seleccionado entre 43 configuraciones registradas en MLflow."
     }
   ]
 }
