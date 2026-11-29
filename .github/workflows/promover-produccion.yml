@@ -1,0 +1,80 @@
+# Promoción a producción (GitOps): copia al overlay de producción la etiqueta
+# que ya se validó en staging, marca la versión como campeona en el registro de
+# modelos, publica un Release con el artefacto exacto que corre en la imagen y
+# verifica el despliegue con Argo CD. El environment "produccion" permite exigir
+# aprobación manual.
+name: Promover a producción
+
+on:
+  workflow_dispatch:
+    inputs:
+      motivo:
+        description: Motivo de la promoción (queda en el commit y en el Release)
+        required: true
+        default: Retador aprobado por el quality gate y validado en staging
+
+permissions:
+  contents: write
+  packages: read
+
+concurrency: gitops-main
+
+jobs:
+  promover:
+    name: Promover la versión de staging
+    runs-on: ubuntu-latest
+    environment: produccion
+    outputs:
+      etiqueta: ${{ steps.datos.outputs.etiqueta }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Etiqueta validada en staging
+        id: datos
+        run: |
+          ETIQUETA=$(grep -A1 'faseiii-backend$' despliegue/k8s/overlays/staging/kustomization.yaml | awk '/newTag/ {print $2}')
+          [[ "$ETIQUETA" != "pendiente" ]] || { echo "Staging aún no tiene una versión desplegada"; exit 1; }
+          echo "etiqueta=$ETIQUETA" >> "$GITHUB_OUTPUT"
+          echo "version=${ETIQUETA%%-*}" >> "$GITHUB_OUTPUT"
+      - name: Extraer el artefacto exacto de la imagen
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMG=ghcr.io/al07183522/faseiii-backend:${{ steps.datos.outputs.etiqueta }}
+          docker pull "$IMG"
+          ID=$(docker create "$IMG")
+          docker cp "$ID:/app/modelos/modelo_fraude.joblib" "modelo_fraude-v${{ steps.datos.outputs.version }}.joblib"
+          docker rm "$ID"
+          sha256sum modelo_fraude-v*.joblib | tee artefacto.sha256
+      - name: Commit GitOps (overlay de producción + registro de modelos)
+        run: |
+          python despliegue/actualizar_imagen.py produccion --desde staging
+          python -m fuentes.pipeline.registrar promover "${{ steps.datos.outputs.version }}" \
+            --imagen "ghcr.io/al07183522/faseiii-backend:${{ steps.datos.outputs.etiqueta }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add despliegue/k8s/overlays/produccion modelos/registro_modelos.json reportes/ficha_modelo.md reportes/registro_resumen.json
+          git commit -m "gitops(produccion): modelo v${{ steps.datos.outputs.version }} (${{ steps.datos.outputs.etiqueta }})" -m "${{ inputs.motivo }}"
+          git pull --rebase origin main && git push origin HEAD:main
+      - name: Release del modelo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "modelo-v${{ steps.datos.outputs.version }}" \
+            "modelo_fraude-v${{ steps.datos.outputs.version }}.joblib" artefacto.sha256 reportes/ficha_modelo.md \
+            --target main --title "Modelo de fraude v${{ steps.datos.outputs.version }}" \
+            --notes "Imagen: \`ghcr.io/al07183522/faseiii-backend:${{ steps.datos.outputs.etiqueta }}\`. ${{ inputs.motivo }}." \
+            || echo "El release ya existía"
+
+  verificar:
+    name: Despliegue en producción (Argo CD)
+    needs: promover
+    uses: ./.github/workflows/despliegue-gitops.yml
+    with:
+      entorno: produccion

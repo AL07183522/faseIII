@@ -1,0 +1,25 @@
+# Aplicación de Argo CD: el estado deseado del entorno produccion es lo que hay en Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fraude-produccion
+  namespace: argocd
+  labels: {app.kubernetes.io/part-of: deteccion-fraude}
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/AL07183522/faseIII.git
+    targetRevision: main
+    path: despliegue/k8s/overlays/produccion
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fraude-produccion
+  syncPolicy:
+    automated:
+      prune: true      # lo que se borra de Git se borra del clúster
+      selfHeal: true   # los cambios manuales en el clúster se revierten
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}

@@ -1,0 +1,73 @@
+# Monitoreo programado de deriva. Levanta la versión de staging, reproduce un
+# escenario de tráfico y genera el reporte de deriva por lotes. Si hay alerta,
+# abre una incidencia de reentrenamiento (ciclo de mejora continua).
+name: Monitoreo de deriva
+
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # lunes 07:00 (CDMX)
+  workflow_dispatch:
+    inputs:
+      escenario:
+        type: choice
+        options: [normal, deriva]
+        default: deriva
+
+permissions:
+  contents: read
+  packages: read
+  issues: write
+
+jobs:
+  deriva:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Levantar la versión desplegada en staging
+        run: |
+          ETIQUETA=$(grep -A1 'faseiii-backend$' despliegue/k8s/overlays/staging/kustomization.yaml | awk '/newTag/ {print $2}')
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          export IMAGEN_BACKEND=ghcr.io/al07183522/faseiii-backend:$ETIQUETA IMAGEN_FRONTEND=ghcr.io/al07183522/faseiii-frontend:$ETIQUETA
+          docker compose pull backend frontend
+          docker compose up -d --wait --no-build backend frontend
+          ID=$(docker compose ps -q backend)
+          docker cp "$ID:/app/modelos/modelo_fraude.joblib" modelos/modelo_fraude.joblib
+      - name: Tráfico simulado
+        run: |
+          python -m fuentes.operacion.simulador_trafico -n 300 --escenario normal
+          python -m fuentes.operacion.simulador_trafico -n 500 --escenario "${{ inputs.escenario || 'normal' }}" --semilla 3
+      - name: Reporte de deriva por lotes
+        id: reporte
+        run: |
+          mkdir -p bitacora && docker compose cp backend:/app/bitacora/predicciones.jsonl bitacora/
+          set +e
+          python -m fuentes.operacion.monitorear_deriva --bitacora bitacora/predicciones.jsonl --ultimas 500 --fallar-en-alerta
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          python -m fuentes.operacion.verificar_auditoria --bitacora bitacora/predicciones.jsonl > /dev/null
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: reporte-deriva
+          path: reportes/
+      - name: Abrir incidencia de reentrenamiento
+        if: steps.reporte.outputs.codigo == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'PY' > cuerpo.md
+          import json
+          r = json.load(open("reportes/deriva/reporte_deriva.json"))
+          print(f"**Estado:** {r['estado']} · **Predicciones:** {r['predicciones_analizadas']} · **Modelo:** v{r['modelo_referencia']}\n")
+          print(f"**Recomendación:** {r['recomendacion']}\n")
+          print("| Variable | PSI |\n|---|---|")
+          for k, v in r["psi"].items():
+              print(f"| {k} | {v} |")
+          print(f"\nEjecución: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")
+          PY
+          gh issue create --title "Deriva detectada: evaluar reentrenamiento del modelo" --body-file cuerpo.md --label "deriva" \
+            || gh issue create --title "Deriva detectada: evaluar reentrenamiento del modelo" --body-file cuerpo.md

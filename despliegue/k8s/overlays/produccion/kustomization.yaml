@@ -1,0 +1,17 @@
+# Entorno producción. Solo cambia mediante el workflow «Promover a producción»
+# (aprobación manual en el environment "produccion"), que copia aquí la
+# etiqueta validada en staging. Argo CD sincroniza el cambio.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fraude-produccion
+resources:
+  - ../../base
+  - hpa.yaml
+  - pdb.yaml
+labels:
+  - pairs: {entorno: produccion}
+images:
+  - name: ghcr.io/al07183522/faseiii-backend
+    newTag: pendiente
+  - name: ghcr.io/al07183522/faseiii-frontend
+    newTag: pendiente

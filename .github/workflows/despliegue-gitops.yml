@@ -1,0 +1,91 @@
+# Verificación del despliegue GitOps en un clúster Kubernetes efímero (kind).
+# Argo CD lee el overlay del entorno directamente del repositorio en GitHub,
+# sincroniza y se comprueba que la aplicación desplegada funciona.
+name: Despliegue GitOps (Argo CD)
+
+on:
+  workflow_call:
+    inputs:
+      entorno:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      entorno:
+        type: choice
+        options: [staging, produccion]
+        default: staging
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  ARGOCD_VERSION: v3.6.3
+
+jobs:
+  desplegar:
+    name: Argo CD → ${{ inputs.entorno }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.entorno }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main   # incluye el commit GitOps recién publicado
+      - name: Clúster Kubernetes efímero
+        uses: helm/kind-action@v1.15.2
+        with:
+          cluster_name: fraude
+      - name: Instalar Argo CD ${{ env.ARGOCD_VERSION }}
+        run: |
+          kubectl create namespace argocd
+          kubectl apply -n argocd --server-side -f "https://raw.githubusercontent.com/argoproj/argo-cd/${ARGOCD_VERSION}/manifests/install.yaml"
+          kubectl -n argocd rollout status deploy/argocd-repo-server --timeout=300s
+          kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=300s
+      - name: Precargar en el clúster las imágenes que declara Git
+        run: |
+          ETIQUETA=$(grep -A1 'faseiii-backend$' despliegue/k8s/overlays/${{ inputs.entorno }}/kustomization.yaml | awk '/newTag/ {print $2}')
+          echo "ETIQUETA=$ETIQUETA" >> "$GITHUB_ENV"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for img in backend frontend; do
+            docker pull "ghcr.io/al07183522/faseiii-$img:$ETIQUETA"
+            kind load docker-image --name fraude "ghcr.io/al07183522/faseiii-$img:$ETIQUETA"
+          done
+      - name: Registrar la aplicación en Argo CD
+        run: kubectl apply -f despliegue/argocd/fraude-${{ inputs.entorno }}.yaml
+      - name: Esperar sincronización (Synced + Healthy)
+        run: |
+          for i in $(seq 1 60); do
+            SYNC=$(kubectl -n argocd get application fraude-${{ inputs.entorno }} -o jsonpath='{.status.sync.status}')
+            SALUD=$(kubectl -n argocd get application fraude-${{ inputs.entorno }} -o jsonpath='{.status.health.status}')
+            REV=$(kubectl -n argocd get application fraude-${{ inputs.entorno }} -o jsonpath='{.status.sync.revision}')
+            echo "[$i] sync=$SYNC salud=$SALUD revision=${REV:0:7}"
+            [[ "$SYNC" == "Synced" && "$SALUD" == "Healthy" ]] && break
+            sleep 5
+          done
+          [[ "$SYNC" == "Synced" && "$SALUD" == "Healthy" ]]
+          kubectl -n fraude-${{ inputs.entorno }} get deploy,pods,svc -o wide
+          {
+            echo "### Argo CD — fraude-${{ inputs.entorno }}"
+            echo "| Sync | Salud | Revisión Git | Imagen |"
+            echo "|---|---|---|---|"
+            echo "| $SYNC | $SALUD | \`${REV:0:7}\` | \`$ETIQUETA\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Pruebas de humo contra el clúster
+        run: |
+          kubectl -n fraude-${{ inputs.entorno }} port-forward svc/frontend 8080:80 > /dev/null 2>&1 &
+          sleep 3
+          bash fuentes/prueba_integracion.sh http://localhost:8080
+          curl -s http://localhost:8080/api/salud
+      - name: Self-heal — un cambio manual en el clúster se revierte desde Git
+        run: |
+          kubectl -n fraude-${{ inputs.entorno }} scale deploy/frontend --replicas=0
+          for i in $(seq 1 30); do
+            R=$(kubectl -n fraude-${{ inputs.entorno }} get deploy/frontend -o jsonpath='{.spec.replicas}')
+            echo "[$i] réplicas frontend = $R"; [[ "$R" == "1" ]] && break; sleep 4
+          done
+          [[ "$R" == "1" ]] && echo "Argo CD restauró el estado declarado en Git." >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        run: |
+          kubectl -n argocd get application -o yaml | tail -60
+          kubectl get events -A --sort-by=.lastTimestamp | tail -40

@@ -1,0 +1,20 @@
+# Entorno staging. La CI actualiza newTag automáticamente (commit GitOps)
+# cada vez que una versión aprueba el pipeline en main; Argo CD sincroniza.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fraude-staging
+resources:
+  - ../../base
+labels:
+  - pairs: {entorno: staging}
+patches:
+  - target: {kind: Deployment, name: backend}
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+images:
+  - name: ghcr.io/al07183522/faseiii-backend
+    newTag: pendiente
+  - name: ghcr.io/al07183522/faseiii-frontend
+    newTag: pendiente

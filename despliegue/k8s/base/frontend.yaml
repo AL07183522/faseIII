@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels: {app.kubernetes.io/name: fraude-frontend, app.kubernetes.io/part-of: deteccion-fraude}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: fraude-frontend}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: fraude-frontend, app.kubernetes.io/part-of: deteccion-fraude}
+    spec:
+      containers:
+        - name: nginx
+          image: ghcr.io/al07183522/faseiii-frontend:pendiente
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 80}]
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels: {app.kubernetes.io/name: fraude-frontend}
+spec:
+  selector: {app.kubernetes.io/name: fraude-frontend}
+  ports: [{name: http, port: 80, targetPort: http}]

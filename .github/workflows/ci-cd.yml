@@ -1,0 +1,184 @@
+# Pipeline de integración y despliegue continuo (MLOps + GitOps).
+#
+#  PR o push ─▶ calidad ─▶ entrenamiento + quality gate ─▶ contenedores + integración
+#                                                            │ (solo main)
+#                                                            ▼
+#                         publicar imágenes en GHCR ─▶ commit GitOps (overlay staging)
+#                                                            ▼
+#                          verificación: kind + Argo CD sincroniza desde Git + pruebas
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+      - "despliegue/k8s/overlays/**"   # los commits GitOps no reentrenan
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.14"
+  REGISTRO: ghcr.io/al07183522
+
+jobs:
+  calidad:
+    name: 1 · Calidad de código y datos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check . && ruff format --check .
+      - name: Contrato de datos
+        run: python -m fuentes.pipeline.validar_datos
+      - name: Pruebas de datos y del pipeline
+        run: pytest -q pruebas/test_datos.py pruebas/test_pipeline.py
+
+  entrenamiento:
+    name: 2 · Entrenamiento y quality gate
+    needs: calidad
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Versión del modelo (params.yaml)
+        id: version
+        run: echo "version=$(python -c 'from fuentes.pipeline.comun import cargar_params; print(cargar_params()["modelo"]["version"])')" >> "$GITHUB_OUTPUT"
+      - name: Entrenar
+        run: python -m fuentes.pipeline.entrenar
+      - name: Quality gate (campeón vs. retador + reproducibilidad)
+        run: python -m fuentes.pipeline.evaluar
+      - name: Pruebas del modelo entrenado y de la API
+        run: |
+          pytest -q pruebas/test_modelo.py
+          cd fuentes/backend && pytest -q -p no:cacheprovider
+      - name: Ficha del modelo
+        run: |
+          python -m fuentes.pipeline.registrar ficha > /dev/null
+          cat reportes/ficha_modelo.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: modelo-v${{ steps.version.outputs.version }}
+          path: |
+            modelos/modelo_fraude.joblib
+            reportes/
+            imagenes/modelo_*.png
+          retention-days: 90
+
+  contenedores:
+    name: 3 · Contenedores, integración y monitoreo
+    needs: entrenamiento
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      etiqueta: ${{ steps.etiqueta.outputs.etiqueta }}
+    env:
+      MODELO_VERSION: ${{ needs.entrenamiento.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: modelo-v${{ needs.entrenamiento.outputs.version }}
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Etiqueta inmutable de la imagen
+        id: etiqueta
+        run: echo "etiqueta=${MODELO_VERSION}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: Construir imágenes (las pruebas de la API corren dentro del build)
+        env:
+          GIT_SHA: ${{ github.sha }}
+          IMAGEN_BACKEND: ${{ env.REGISTRO }}/faseiii-backend:${{ steps.etiqueta.outputs.etiqueta }}
+          IMAGEN_FRONTEND: ${{ env.REGISTRO }}/faseiii-frontend:${{ steps.etiqueta.outputs.etiqueta }}
+        run: docker compose build backend frontend
+      - name: Levantar entorno simulado (app + Prometheus + Grafana)
+        env:
+          IMAGEN_BACKEND: ${{ env.REGISTRO }}/faseiii-backend:${{ steps.etiqueta.outputs.etiqueta }}
+          IMAGEN_FRONTEND: ${{ env.REGISTRO }}/faseiii-frontend:${{ steps.etiqueta.outputs.etiqueta }}
+        run: docker compose up -d --wait --no-build
+      - name: Pruebas de integración extremo a extremo
+        run: bash fuentes/prueba_integracion.sh http://localhost:8080
+      - name: Prueba de humo del monitoreo y la auditoría
+        run: |
+          python -m fuentes.operacion.simulador_trafico --url http://localhost:8080 -n 300 --escenario normal
+          curl -s http://localhost:8080/api/monitoreo | tee reportes/monitoreo_ci.json
+          curl -s http://localhost:8000/metrics | grep -E '^fraude_(predicciones_total|psi|modelo_info)' | head -20
+          curl -s "http://localhost:9090/api/v1/query?query=up" | grep -q '"value"' && echo "Prometheus recolecta métricas"
+          mkdir -p bitacora && docker compose cp backend:/app/bitacora/predicciones.jsonl bitacora/
+          python -m fuentes.operacion.verificar_auditoria --bitacora bitacora/predicciones.jsonl
+          python -m fuentes.operacion.monitorear_deriva --bitacora bitacora/predicciones.jsonl
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: evidencias-integracion
+          path: |
+            reportes/auditoria.json
+            reportes/monitoreo_ci.json
+            reportes/deriva/
+      - name: Publicar imágenes en GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for img in backend frontend; do
+            docker push "$REGISTRO/faseiii-$img:${{ steps.etiqueta.outputs.etiqueta }}"
+          done
+      - if: always()
+        run: docker compose logs backend | tail -50; docker compose down -v
+
+  gitops-staging:
+    name: 4 · Commit GitOps a staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: contenedores
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: gitops-main
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - name: Actualizar la etiqueta en despliegue/k8s/overlays/staging
+        run: |
+          python3 despliegue/actualizar_imagen.py staging "${{ needs.contenedores.outputs.etiqueta }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add despliegue/k8s/overlays/staging/kustomization.yaml
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "gitops(staging): imágenes ${{ needs.contenedores.outputs.etiqueta }}"
+          git pull --rebase origin main && git push origin HEAD:main
+          echo "Staging -> \`${{ needs.contenedores.outputs.etiqueta }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  verificar-staging:
+    name: 5 · Despliegue en staging (Argo CD)
+    needs: [contenedores, gitops-staging]
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/despliegue-gitops.yml
+    with:
+      entorno: staging
